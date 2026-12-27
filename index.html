@@ -261,7 +261,13 @@ function lawBadge(L){
   const nm = L.id==='penal'?'قانون العقوبات':(L.id==='proc150'?'إجراءات جنائية ١٩٥٠':'إجراءات جنائية ٢٠٢٧');
   return `<span class="badge ${cls}">${nm}</span>`;
 }
-function stripAl(w){ return (w.length>3 && w.startsWith('ال')) ? w.slice(2) : w; }
+function stripAl(w){
+  w = w.replace(/^[وف]/, '');
+  if(w.length>5 && /^(بال|وال|كال|فال)/.test(w)) w = w.slice(3);
+  else if(w.length>4 && w.startsWith('لل')) w = w.slice(2);
+  if(w.length>3 && w.startsWith('ال')) w = w.slice(2);
+  return w;
+}
 const SYN = {
   'نصب':['احتيال','احتيالية','توصل'], 'خيانة':['امانة','بدد','اختلس','وديعة'],
   'امانة':['وديعة','بدد','اختلس'], 'تبديد':['بدد'], 'اختلاس':['اختلس'],
