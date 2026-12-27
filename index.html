@@ -60,11 +60,11 @@ nav button.on{color:var(--brand);font-weight:700}
 .article-head .meta{font-size:12px;color:var(--muted);margin-top:4px}
 .article-body{padding:0 16px 16px;font-size:17px;line-height:2;white-space:pre-wrap}
 .note{margin:0 16px 14px;background:#f7f4ec;border:1px dashed #ddd3bd;border-radius:10px;padding:8px 10px;font-size:12px;color:#7a6a45}
-.actions{display:flex;gap:8px;padding:0 16px 16px;flex-wrap:wrap}
+.actions{display:flex;gap:8px;padding:0 16px 16px;flex-wrap:wrap;align-items:center}
 .btn{border:0;border-radius:12px;padding:10px 14px;font:inherit;font-size:14px;cursor:pointer;
   background:var(--brand);color:#fff;font-weight:600}
 .btn.ghost{background:#fff;border:1px solid var(--line);color:var(--brand)}
-.btn.small{padding:7px 11px;font-size:13px;border-radius:10px}
+.btn.small{padding:7px 12px;font-size:13px;border-radius:10px;white-space:nowrap;text-decoration:none}
 .disclaimer{background:var(--warnbg);color:var(--warn);border:1px solid #f0dbb5;border-radius:12px;
   padding:9px 12px;font-size:12px;line-height:1.6;margin-bottom:12px}
 .msg{padding:12px 14px;margin-bottom:10px;border-radius:14px;font-size:15px;white-space:pre-wrap;word-wrap:break-word}
@@ -385,8 +385,8 @@ function openArticle(L,a){
       <div class="meta">${esc(L.name)} — قانون رقم ${esc(L.no)}<br>${esc(a.crumb||'')}</div>
     </div>
     <div class="actions" style="padding-top:4px">
-      <button class="btn small" id="askart">اسأل المساعد عن المادة</button>
-      <button class="btn small ghost" id="pinart">${pinned?'✓ مثبتة':'تثبيت للمسودة'}</button>
+      <button class="btn small" id="askart">اسأل المساعد</button>
+      <button class="btn small ghost" id="pinart">${pinned?'✓ مثبتة':'تثبيت'}</button>
       <a class="btn small ghost" href="${L.url}" target="_blank" rel="noopener">المصدر ↗</a>
     </div>
     ${a.note?`<div class="note">${esc(a.note)}</div>`:''}
