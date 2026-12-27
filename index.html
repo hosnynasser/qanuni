@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0f3d2e">
+<title>المساعد القانوني</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="المساعد القانوني">
+<style>
+:root{
+  --bg:#f6f5f1; --card:#fff; --ink:#182420; --muted:#6b7a74; --line:#e3e0d7;
+  --brand:#0f3d2e; --brand-2:#1c6b52; --gold:#b8862b; --warn:#8a4b00; --warnbg:#fff5e6;
+  --radius:16px; --shadow:0 1px 2px rgba(16,40,32,.06),0 8px 24px rgba(16,40,32,.06);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);
+  font-family:"Noto Naskh Arabic","Segoe UI",Tahoma,system-ui,sans-serif;font-size:16px;line-height:1.7}
+body{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
+header{position:sticky;top:0;z-index:20;background:var(--brand);color:#fff;
+  padding:calc(10px + env(safe-area-inset-top)) 16px 10px;display:flex;align-items:center;gap:10px}
+header .logo{width:32px;height:32px;flex:0 0 auto}
+header h1{font-size:17px;margin:0;font-weight:700;letter-spacing:.2px}
+header .sub{font-size:11px;opacity:.75;margin-top:-2px}
+main{padding:14px 14px 20px;max-width:720px;margin:0 auto}
+.view{display:none}.view.on{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+.searchbox{display:flex;gap:8px;align-items:center;background:var(--card);border:1px solid var(--line);
+  border-radius:14px;padding:10px 12px;box-shadow:var(--shadow)}
+.searchbox input{flex:1;border:0;outline:0;font:inherit;background:transparent;color:var(--ink);min-width:0}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:12px 0 4px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{white-space:nowrap;border:1px solid var(--line);background:var(--card);color:var(--muted);
+  border-radius:999px;padding:6px 13px;font-size:13px;cursor:pointer}
+.chip.on{background:var(--brand);border-color:var(--brand);color:#fff}
+.res{margin-top:10px;display:flex;flex-direction:column;gap:10px}
+.hit{padding:12px 14px;cursor:pointer}
+.hit .top{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted);flex-wrap:wrap}
+.badge{background:#eef4f0;color:var(--brand-2);border-radius:999px;padding:2px 9px;font-size:11px;font-weight:600}
+.badge.b2{background:#f7efe0;color:var(--gold)}
+.badge.b3{background:#fdeeee;color:#a33}
+.hit .num{font-weight:700;font-size:15px;color:var(--brand);margin-top:4px}
+.hit .txt{font-size:14px;color:#3a4a44;margin-top:2px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.hit .crumb{font-size:11px;color:var(--muted);margin-top:4px}
+mark{background:#fff0b3;color:inherit;border-radius:3px;padding:0 1px}
+.empty{color:var(--muted);text-align:center;padding:26px 10px;font-size:14px}
+nav{position:fixed;bottom:0;left:0;right:0;z-index:30;background:rgba(255,255,255,.96);
+  backdrop-filter:blur(10px);border-top:1px solid var(--line);display:flex;
+  padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;background:none;border:0;padding:8px 0 9px;color:var(--muted);font:inherit;font-size:11px;
+  display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer}
+nav button .ic{font-size:19px;line-height:1}
+nav button.on{color:var(--brand);font-weight:700}
+.article-head{padding:14px}
+.article-head h2{margin:0;font-size:20px;color:var(--brand)}
+.article-head .meta{font-size:12px;color:var(--muted);margin-top:4px}
+.article-body{padding:0 16px 16px;font-size:17px;line-height:2;white-space:pre-wrap}
+.note{margin:0 16px 14px;background:#f7f4ec;border:1px dashed #ddd3bd;border-radius:10px;padding:8px 10px;font-size:12px;color:#7a6a45}
+.actions{display:flex;gap:8px;padding:0 16px 16px;flex-wrap:wrap}
+.btn{border:0;border-radius:12px;padding:10px 14px;font:inherit;font-size:14px;cursor:pointer;
+  background:var(--brand);color:#fff;font-weight:600}
+.btn.ghost{background:#fff;border:1px solid var(--line);color:var(--brand)}
+.btn.small{padding:7px 11px;font-size:13px;border-radius:10px}
+.disclaimer{background:var(--warnbg);color:var(--warn);border:1px solid #f0dbb5;border-radius:12px;
+  padding:9px 12px;font-size:12px;line-height:1.6;margin-bottom:12px}
+.msg{padding:12px 14px;margin-bottom:10px;border-radius:14px;font-size:15px;white-space:pre-wrap;word-wrap:break-word}
+.msg.u{background:var(--brand);color:#fff;border-bottom-left-radius:4px;margin-inline-start:34px}
+.msg.a{background:var(--card);border:1px solid var(--line);border-bottom-right-radius:4px;margin-inline-end:14px}
+.msg .src{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;padding-top:9px;border-top:1px solid var(--line)}
+.srcbtn{background:#eef4f0;border:0;color:var(--brand-2);border-radius:999px;padding:5px 10px;font-size:12px;cursor:pointer}
+.composer{position:sticky;bottom:calc(64px + env(safe-area-inset-bottom));background:var(--bg);
+  padding:8px 0 6px;display:flex;gap:8px;align-items:flex-end}
+.composer textarea{flex:1;border:1px solid var(--line);border-radius:14px;padding:11px 12px;font:inherit;
+  resize:none;max-height:120px;background:#fff;color:var(--ink)}
+.send{width:46px;height:46px;border-radius:50%;border:0;background:var(--brand);color:#fff;font-size:18px;cursor:pointer;flex:0 0 auto}
+.send:disabled{opacity:.45}
+label.f{display:block;font-size:13px;color:var(--muted);margin:12px 0 5px}
+input.f,textarea.f,select.f{width:100%;border:1px solid var(--line);border-radius:12px;padding:11px 12px;
+  font:inherit;background:#fff;color:var(--ink)}
+textarea.f{min-height:96px;resize:vertical}
+.tabbtn{display:flex;gap:8px;margin-bottom:10px}
+.tabbtn button{flex:1;border:1px solid var(--line);background:#fff;border-radius:12px;padding:9px;font:inherit;font-size:14px;cursor:pointer;color:var(--muted)}
+.tabbtn button.on{background:var(--brand);color:#fff;border-color:var(--brand);font-weight:600}
+.out{white-space:pre-wrap;font-size:15px;line-height:1.9;padding:14px;min-height:80px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.small{font-size:12px;color:var(--muted)}
+h3.sec{font-size:14px;color:var(--muted);margin:20px 0 8px;font-weight:600}
+.spin{display:inline-block;width:14px;height:14px;border:2px solid #cfd8d3;border-top-color:var(--brand);
+  border-radius:50%;animation:sp .8s linear infinite;vertical-align:-2px}
+@keyframes sp{to{transform:rotate(360deg)}}
+.toast{position:fixed;bottom:calc(80px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);
+  background:#182420;color:#fff;padding:9px 16px;border-radius:999px;font-size:13px;z-index:99;opacity:0;
+  transition:opacity .2s;pointer-events:none}
+.toast.on{opacity:.95}
+</style>
+</head>
+<body>
+<header>
+  <svg class="logo" viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="12" fill="#1c6b52"/><path d="M24 10v22M18 14h12M15 20h18l-4 8H19l-4-8zM17 32h14" stroke="#f2e6c8" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  <div><h1>المساعد القانوني</h1><div class="sub">قانون العقوبات · الإجراءات الجنائية</div></div>
+</header>
+<main>
+  <!-- ========== SEARCH ========== -->
+  <section class="view on" id="v-search">
+    <div class="searchbox">
+      <span style="color:#8a9a94">🔍</span>
+      <input id="q" type="search" placeholder="رقم المادة أو كلمة (٢٣٤، سرقة، حبس)" autocomplete="off">
+    </div>
+    <div class="chips" id="lawchips"></div>
+    <div class="res" id="results"></div>
+  </section>
+
+  <!-- ========== ARTICLE ========== -->
+  <section class="view" id="v-article">
+    <button class="btn ghost small" id="backbtn" style="margin-bottom:10px">→ رجوع للبحث</button>
+    <div class="card" id="articlecard"></div>
+  </section>
+
+  <!-- ========== CHAT ========== -->
+  <section class="view" id="v-chat">
+    <div class="disclaimer">إجابات الذكاء الاصطناعي مسودات تحتاج مراجعتك قبل الاستخدام. ليست استشارة قانونية ولا تغني عن الرجوع للنص الرسمي.</div>
+    <div id="chatlog"></div>
+    <div id="keygate" class="card" style="padding:16px;display:none">
+      <b>محتاج مفتاح Gemini</b>
+      <p class="small" style="margin:6px 0 0">افتح الإعدادات والصق مفتاحك، بيتخزن على جهازك بس.</p>
+      <div class="row"><button class="btn small" onclick="go('settings')">فتح الإعدادات</button></div>
+    </div>
+    <div class="composer">
+      <textarea id="ask" rows="1" placeholder="اكتب واقعة أو سؤال قانوني…"></textarea>
+      <button class="send" id="sendbtn" title="إرسال">↑</button>
+    </div>
+  </section>
+
+  <!-- ========== DRAFT ========== -->
+  <section class="view" id="v-draft">
+    <div class="disclaimer">المخرج مسودة للصياغة تحتاج مراجعتك وتعديلك. راجع أرقام المواد ونصوصها قبل التقديم.</div>
+    <div class="tabbtn" id="dtype">
+      <button class="on" data-t="محضر">محضر</button>
+      <button data-t="مذكرة">مذكرة</button>
+    </div>
+    <div class="card" style="padding:14px">
+      <label class="f">الوقائع / موضوع الشكوى</label>
+      <textarea class="f" id="dfacts" placeholder="مثال: المتهم تعدى على المجني عليه بالضرب فأحدث إصابات، وتم تحرير تقرير طبي…"></textarea>
+      <label class="f">الأطراف</label>
+      <input class="f" id="dparties" placeholder="المجني عليه: … / المتهم: …">
+      <label class="f">المكان والتاريخ</label>
+      <input class="f" id="dplace" placeholder="القاهرة — 27/12/2026">
+      <label class="f">المطلوب في الصياغة</label>
+      <input class="f" id="dreq" placeholder="اتخاذ الإجراءات القانونية / حبس المتهم احتياطيًا…">
+      <div class="row">
+        <button class="btn" id="draftbtn">صياغة</button>
+        <button class="btn ghost" id="addpin" title="المواد المثبتة من البحث">المواد المثبتة (0)</button>
+      </div>
+      <div id="dstatus" class="small" style="margin-top:8px"></div>
+    </div>
+    <h3 class="sec">الناتج</h3>
+    <div class="card"><div class="out" id="dout">—</div>
+      <div class="actions" id="dact" style="display:none">
+        <button class="btn small" id="copybtn">نسخ</button>
+        <button class="btn small ghost" id="dlbtn">تنزيل txt</button>
+        <button class="btn small ghost" id="sharebtn">مشاركة</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== SETTINGS ========== -->
+  <section class="view" id="v-settings">
+    <div class="card" style="padding:14px">
+      <b>مفتاح Gemini API</b>
+      <p class="small" style="margin:4px 0 8px">بيتخزن على جهازك (localStorage) وبس، ومش بيتبعت لأي حد غير Google. اعمله من aistudio.google.com/apikey.</p>
+      <input class="f" id="keyinput" type="password" placeholder="AIza…" dir="ltr" style="text-align:left">
+      <div class="row">
+        <button class="btn small" id="savekey">حفظ</button>
+        <button class="btn small ghost" id="testkey">اختبار الاتصال</button>
+        <button class="btn small ghost" id="clearkey">حذف</button>
+      </div>
+      <div class="small" id="keystatus" style="margin-top:8px"></div>
+      <label class="f">الموديل</label>
+      <select class="f" id="model"></select>
+    </div>
+    <h3 class="sec">عن التطبيق</h3>
+    <div class="card" style="padding:14px" id="aboutbox">
+      <p class="small" id="aboutsrc"></p>
+      <p class="small">النصوص من مكتبة القوانين (الحصوة وشركاه) ومطابقة على «فاهم قانون». التطبيق بيشتغل أوفلاين بعد أول تحميل.</p>
+      <p class="small"><b>تنبيه:</b> ده مساعد للصياغة والبحث، مش استشارة قانونية. راجع النص الرسمي بالجريدة الرسمية قبل أي إجراء.</p>
+    </div>
+    <h3 class="sec">بياناتي</h3>
+    <div class="card" style="padding:14px">
+      <div class="row">
+        <button class="btn small ghost" id="clearhist">مسح المحادثة</button>
+        <button class="btn small ghost" id="clearpin">مسح المواد المثبتة</button>
+      </div>
+      <p class="small" id="pinsum" style="margin-top:8px"></p>
+    </div>
+  </section>
+</main>
+
+<nav>
+  <button class="on" data-v="search"><span class="ic">🔍</span>بحث</button>
+  <button data-v="chat"><span class="ic">💬</span>المساعد</button>
+  <button data-v="draft"><span class="ic">📝</span>صياغة</button>
+  <button data-v="settings"><span class="ic">⚙️</span>إعدادات</button>
+</nav>
+<div class="toast" id="toast"></div>
+<script>
+/* ================= state ================= */
+const LS = {
+  key:'qanuni.key', model:'qanuni.model', chat:'qanuni.chat', pins:'qanuni.pins', law:'qanuni.law'
+};
+const S = {
+  data:null, laws:[], law:'all', q:'', cur:null,
+  chat:[], pins:[], busy:false, draftType:'محضر'
+};
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const esc = s => (s||'').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+function toast(t){ const el=$('#toast'); el.textContent=t; el.classList.add('on'); clearTimeout(el._t); el._t=setTimeout(()=>el.classList.remove('on'),1900); }
+
+/* Arabic normalisation for search */
+const ARD = {'٠':'0','١':'1','٢':'2','٣':'3','٤':'4','٥':'5','٦':'6','٧':'7','٨':'8','٩':'9'};
+function norm(s){
+  return (s||'')
+    .replace(/[\u064B-\u0652\u0670\u0640]/g,'')
+    .replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ؤ/g,'و').replace(/ئ/g,'ي').replace(/ة/g,'ه')
+    .replace(/[٠-٩]/g, c=>ARD[c])
+    .replace(/[^\p{L}\p{N} ]/gu,' ')
+    .replace(/\s+/g,' ').trim().toLowerCase();
+}
+function numNorm(s){ return norm(s).replace(/ /g,''); }
+
+/* ================= data ================= */
+async function loadData(){
+  const r = await fetch('data/laws.json');
+  S.data = await r.json();
+  S.laws = S.data.laws.map(L => ({
+    ...L,
+    index: L.articles.map(a => ({a, t:norm(a.text+' '+a.label+' '+a.crumb)}))
+  }));
+  buildLawChips();
+  runSearch();
+}
+function lawById(id){ return S.laws.find(l=>l.id===id); }
+
+function buildLawChips(){
+  const wrap = $('#lawchips');
+  const items = [{id:'all', name:'الكل'}, ...S.laws.map(l=>({id:l.id, name:l.id==='penal'?'العقوبات':(l.id==='proc150'?'إجراءات ١٩٥٠':'إجراءات ٢٠٢٧')}))];
+  wrap.innerHTML = items.map(i=>`<button class="chip ${S.law===i.id?'on':''}" data-law="${i.id}">${i.name}</button>`).join('');
+  wrap.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{
+    S.law=b.dataset.law; localStorage.setItem(LS.law,S.law); buildLawChips(); runSearch();
+  });
+}
+
+/* ================= search ================= */
+function lawBadge(L){
+  const cls = L.id==='penal'?'':(L.id==='proc150'?'b2':'b3');
+  const nm = L.id==='penal'?'قانون العقوبات':(L.id==='proc150'?'إجراءات جنائية ١٩٥٠':'إجراءات جنائية ٢٠٢٧');
+  return `<span class="badge ${cls}">${nm}</span>`;
+}
+function stripAl(w){ return (w.length>3 && w.startsWith('ال')) ? w.slice(2) : w; }
+const SYN = {
+  'نصب':['احتيال','احتيالية','توصل'], 'خيانة':['امانة','بدد','اختلس','وديعة'],
+  'امانة':['وديعة','بدد','اختلس'], 'تبديد':['بدد'], 'اختلاس':['اختلس'],
+  'اكراه':['تهديد','اكراه','قوة'], 'ايصال':['تمسك','مخالصة','وديعة'],
+  'ضرب':['جرح','ايداء','اصابة'], 'جرح':['ضرب','اصابة'], 'رشوة':['ارتشاء','رشوة'],
+  'تهديد':['اكراه','تهديد'], 'تزوير':['زور'], 'اهمال':['خطا','اهمال'],
+  'اساءة':['اهانة','سب','قذف'], 'سب':['قذف','اهانة'], 'قتل':['قتل','شروع'],
+  'سلاح':['اسلحة','سلاح'], 'مخدرات':['مخدر','جواهر','حشيش'],
+  'تحرش':['تحرش'], 'اغتصاب':['مواقعة','اكراه'], 'خطف':['خطف','اختطاف']
+};
+function toGroups(q){
+  const ts = norm(q).split(' ').filter(t=>t.length>1);
+  return ts.map(t=>{
+    const base = stripAl(t);
+    const alts = SYN[t] || SYN[base] || [];
+    return [...new Set([t, ...alts].map(stripAl))];
+  });
+}
+function scoreIdx(it, groups){
+  if(!it.w){ it.w = it.t.split(' '); it.ws = it.w.map(stripAl); }
+  let s=0, matched=0;
+  for(const g of groups){
+    let best=0;
+    for(const t of g){
+      let exact=0, pref=0;
+      for(const w of it.ws){ if(w===t) exact++; else if(t.length>2 && w.startsWith(t)) pref++; }
+      const c = it.t.split(t).length-1;
+      const sub = Math.max(0, c-exact-pref);
+      const sc = exact*5 + pref*2 + sub;
+      if(sc>best) best=sc;
+    }
+    if(best>0) matched++;
+    s += best;
+  }
+  it._m = matched;
+  const head = it.t.slice(0,150);
+  for(const g of groups){ for(const t of g){ if(head.includes(t)){ s += 3; break; } } }
+  return s;
+}
+function hlWords(text, terms){
+  return esc(text).split(/(\s+)/).map(tok=>{
+    const n = norm(tok);
+    if(!n) return tok;
+    const hit = terms.some(t=> n===t || (t.length>2 && n.startsWith(t)));
+    return hit? '<mark>'+tok+'</mark>' : tok;
+  }).join('');
+}
+function snippet(text, terms, len=170){
+  const toks = text.split(/(\s+)/);
+  let pos=-1, acc=0;
+  for(const tok of toks){
+    const n = norm(tok);
+    if(n && terms.some(t=> n===t || (t.length>2 && n.startsWith(t)))){ pos=acc; break; }
+    acc += tok.length;
+  }
+  if(pos<0) pos=0;
+  const start = Math.max(0, pos-40);
+  const out = text.slice(start, start+len);
+  return (start>0?'… ':'') + hlWords(out, terms) + (start+len<text.length?' …':'');
+}
+function runSearch(){
+  const raw = ($('#q').value||'').trim();
+  S.q = raw;
+  const box = $('#results');
+  const laws = S.law==='all' ? S.laws : S.laws.filter(l=>l.id===S.law);
+  if(!raw){
+    box.innerHTML = `<div class="empty">اكتب رقم مادة أو كلمة للبحث في ${S.laws.reduce((n,l)=>n+l.articles.length,0)} مادة</div>`;
+    return;
+  }
+  const qn = numNorm(raw);
+  const isNum = /^\d+$/.test(qn);
+  let hits = [];
+  const groups = isNum? [] : toGroups(raw);
+  const terms = isNum? [] : norm(raw).split(' ').filter(t=>t.length>1);
+  if(isNum){
+    for(const L of laws){
+      for(const a of L.articles){
+        const an = numNorm(a.n);
+        if(an===qn) hits.push({L,a,s:100});
+        else if(an===qn+'مكرر') hits.push({L,a,s:70});
+        else if(an.startsWith(qn)) hits.push({L,a,s:30});
+      }
+    }
+  }
+  if(!hits.length){
+    const all=[];
+    for(const L of laws){
+      for(const it of L.index){
+        const s = scoreIdx(it, groups);
+        if(s>0) all.push({L, a:it.a, s, m:it._m});
+      }
+    }
+    const strict = all.filter(x=>x.m===groups.length);
+    hits = strict.length? strict : all.sort((x,y)=>(y.m-x.m)||(y.s-x.s));
+    if(strict.length) hits.sort((x,y)=>y.s-x.s);
+    hits = hits.slice(0,60);
+  } else hits.sort((x,y)=>y.s-x.s);
+  if(!hits.length){ box.innerHTML = `<div class="empty">مفيش نتائج لـ «${esc(raw)}». جرّب كلمة تانية أو رقم المادة.</div>`; return; }
+  box.innerHTML = hits.map((h,i)=>`
+    <div class="card hit" data-i="${i}">
+      <div class="top">${lawBadge(h.L)}<span>${esc(h.a.crumb||'')}</span></div>
+      <div class="num">${esc(h.a.label)}</div>
+      <div class="txt">${isNum? esc(h.a.text.slice(0,170))+(h.a.text.length>170?'…':'') : snippet(h.a.text, terms)}</div>
+    </div>`).join('');
+  box.querySelectorAll('.hit').forEach(el=>el.onclick=()=>openArticle(hits[+el.dataset.i].L, hits[+el.dataset.i].a));
+}
+
+/* ================= article view ================= */
+function openArticle(L,a){
+  S.cur = {L,a};
+  const pinned = S.pins.some(p=>p.law===L.id && p.n===a.n);
+  $('#articlecard').innerHTML = `
+    <div class="article-head">
+      <h2>${esc(a.label)}</h2>
+      <div class="meta">${esc(L.name)} — قانون رقم ${esc(L.no)}<br>${esc(a.crumb||'')}</div>
+    </div>
+    ${a.note?`<div class="note">${esc(a.note)}</div>`:''}
+    <div class="article-body">${esc(a.text)}</div>
+    <div class="actions">
+      <button class="btn small" id="askart">اسأل المساعد عن المادة</button>
+      <button class="btn small ghost" id="pinart">${pinned?'✓ مثبتة':'تثبيت للمسودة'}</button>
+      <a class="btn small ghost" href="${L.url}" target="_blank" rel="noopener">المصدر ↗</a>
+    </div>
+    <div class="small" style="padding:0 16px 16px">${esc(L.status)} · ${esc(L.amend)}</div>`;
+  $('#pinart').onclick = ()=>{ togglePin(L,a); openArticle(L,a); };
+  $('#askart').onclick = ()=>{ go('chat'); $('#ask').value = `اشرحلي نطاق تطبيق ${a.label} من ${L.name} وإمتى بتتطبق`; $('#ask').focus(); };
+  go('article');
+}
+
+/* ================= pins ================= */
+function togglePin(L,a){
+  const i = S.pins.findIndex(p=>p.law===L.id && p.n===a.n);
+  if(i>=0){ S.pins.splice(i,1); toast('اتشالت من المثبتة'); }
+  else { S.pins.push({law:L.id, n:a.n, label:a.label, text:a.text, lawName:L.name, lawNo:L.no}); toast('اتثبتت للمسودة'); }
+  localStorage.setItem(LS.pins, JSON.stringify(S.pins));
+  updatePinUI();
+}
+function updatePinUI(){
+  const b=$('#addpin'); if(b) b.textContent = `المواد المثبتة (${S.pins.length})`;
+  const s=$('#pinsum'); if(s) s.textContent = S.pins.length? S.pins.map(p=>`${p.lawName} — ${p.label}`).join(' · ') : 'مفيش مواد مثبتة';
+  $('#addpin').onclick = ()=> { if(!S.pins.length){ toast('ثبّت مواد من البحث الأول'); return; } go('draft'); toast(`${S.pins.length} مادة مثبتة هتستخدم في الصياغة`); };
+}
+
+/* ================= navigation ================= */
+function go(v){
+  $$('.view').forEach(x=>x.classList.remove('on'));
+  $('#v-'+v).classList.add('on');
+  $$('nav button').forEach(b=>b.classList.toggle('on', b.dataset.v===v));
+  window.scrollTo({top:0});
+  if(v==='chat') refreshChat();
+  if(v==='settings') refreshSettings();
+  if(v==='draft') updatePinUI();
+}
+$$('nav button').forEach(b=>b.onclick=()=>go(b.dataset.v));
+$('#backbtn').onclick=()=>go('search');
+$('#q').addEventListener('input', ()=>{ clearTimeout(window._qt); window._qt=setTimeout(runSearch,140); });
+
+/* ================= retrieval ================= */
+function retrieve(query, k=8){
+  const groups = toGroups(query).filter(g=>g.some(t=>t.length>2));
+  const out = [];
+  for(const L of S.laws){
+    for(const it of L.index){
+      const s = scoreIdx(it, groups);
+      if(s>0) out.push({L, a:it.a, s, m:it._m});
+    }
+  }
+  const strict = out.filter(x=>x.m===groups.length);
+  const pool = strict.length? strict : out.sort((x,y)=>(y.m-x.m)||(y.s-x.s));
+  if(strict.length) pool.sort((x,y)=>y.s-x.s);
+  return pool.slice(0,k);
+}
+function articleBlock(L,a){
+  return `[${L.name} — ${a.label}]\n${a.text}${a.note?'\n('+a.note+')':''}`;
+}
+function contextFor(query, k=8){
+  const picked = [];
+  const seen = new Set();
+  for(const p of S.pins){
+    const L = lawById(p.law); if(!L) continue;
+    const a = L.articles.find(x=>x.n===p.n); if(!a) continue;
+    picked.push({L,a}); seen.add(L.id+':'+a.n);
+  }
+  for(const h of retrieve(query,k)){
+    const key = h.L.id+':'+h.a.n;
+    if(seen.has(key)) continue;
+    seen.add(key); picked.push(h);
+    if(picked.length>=k+2) break;
+  }
+  return picked;
+}
+
+/* ================= gemini ================= */
+const GEMINI = 'https://generativelanguage.googleapis.com/v1beta';
+function apiKey(){ return localStorage.getItem(LS.key)||''; }
+function curModel(){ return localStorage.getItem(LS.model)||'gemini-2.5-flash'; }
+
+async function gemini(prompt, system){
+  const key = apiKey();
+  if(!key) throw new Error('مفيش مفتاح. افتح الإعدادات.');
+  const model = curModel();
+  const body = {
+    systemInstruction: {parts:[{text: system}]},
+    contents: [{role:'user', parts:[{text: prompt}]}],
+    generationConfig: {temperature:0.15, maxOutputTokens:3000, topP:0.9}
+  };
+  const r = await fetch(`${GEMINI}/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key)}`, {
+    method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body)
+  });
+  const j = await r.json().catch(()=>({}));
+  if(!r.ok){
+    const msg = (j.error && j.error.message) || ('HTTP '+r.status);
+    throw new Error(msg);
+  }
+  const cand = (j.candidates||[])[0];
+  const parts = cand && cand.content && cand.content.parts || [];
+  const text = parts.map(p=>p.text||'').join('').trim();
+  if(!text) throw new Error('رد فاضي من الموديل'+(cand&&cand.finishReason?' ('+cand.finishReason+')':''));
+  return text;
+}
+
+const SYS_BASE = `أنت مساعد قانوني مصري بيساعد محامي مصري. بتتكلم عربي فصيح بسيط.
+قواعد صارمة:
+1) استخدم النصوص القانونية المرفقة فقط. ممنوع تألف أو تعيد صياغة نص مادة على إنه نصها.
+2) كل مادة تستشهد بيها اكتب رقمها واسم القانون، وانقل نصها الحرفي بين علامتي «» زي ما هو في المرفق.
+3) لو الإجابة مش موجودة في النصوص المرفقة، قول صريح: «مش موجود في النصوص المتاحة» واقترح مواد قريبة أو كلمات بحث، ومتخمّنش.
+4) اذكر أرقام المواد اللي استندت عليها في سطر أخير بالشكل: المواد: ...
+5) في الآخر دايمًا سطر: «⚠️ مسودة تحتاج مراجعة — ليست استشارة قانونية».
+6) نظّم الإجابة في نقاط قصيرة، بدون مقدمات طويلة.`;
+
+function chatContext(q){
+  const picked = contextFor(q, 8);
+  if(!picked.length) return {picked, block:'(لا توجد مواد مطابقة في الفهرس)'};
+  const block = picked.map(p=>articleBlock(p.L,p.a)).join('\n\n');
+  return {picked, block};
+}
+function refreshChat(){
+  const log = $('#chatlog');
+  if(!S.chat.length){
+    log.innerHTML = `<div class="empty">اسأل عن واقعة أو جريمة أو إجراء، والمساعد هيرجّعلك المواد بنصها.<br><br>
+      جرّب: «واقعة سرقة بالتسلل ليلًا» أو «ضرب بسيط بدون تقرير طبي».</div>`;
+  } else {
+    log.innerHTML = S.chat.map((m,i)=>{
+      if(m.role==='user') return `<div class="msg u">${esc(m.text)}</div>`;
+      const srcs = (m.src||[]).map(s=>`<button class="srcbtn" data-src="${s.law}:${s.n}">${esc(s.label)}</button>`).join('');
+      return `<div class="msg a">${esc(m.text)}${srcs?`<div class="src">${srcs}</div>`:''}</div>`;
+    }).join('');
+    log.querySelectorAll('.srcbtn').forEach(b=>b.onclick=()=>{
+      const [lid,n]=b.dataset.src.split(':');
+      const L=lawById(lid); const a=L&&L.articles.find(x=>x.n===n);
+      if(a) openArticle(L,a);
+    });
+  }
+  const gate = $('#keygate');
+  gate.style.display = apiKey()? 'none':'block';
+}
+async function sendAsk(){
+  const ta = $('#ask');
+  const text = ta.value.trim();
+  if(!text || S.busy) return;
+  if(!apiKey()){ refreshChat(); toast('محتاج مفتاح Gemini في الإعدادات'); return; }
+  S.busy = true; $('#sendbtn').disabled = true;
+  ta.value=''; ta.style.height='auto';
+  S.chat.push({role:'user', text});
+  const pending = {role:'assistant', text:'…'};
+  S.chat.push(pending); refreshChat();
+  const {picked, block} = chatContext(text);
+  const history = S.chat.slice(-9,-1).map(m=>`${m.role==='user'?'سؤال':'إجابة'}: ${m.text}`).join('\n');
+  const prompt = `النصوص القانونية المتاحة:\n\n${block}\n\n${history?'سياق المحادثة السابقة:\n'+history+'\n\n':''}سؤال المحامي: ${text}`;
+  try{
+    const ans = await gemini(prompt, SYS_BASE);
+    pending.text = ans;
+    pending.src = picked.map(p=>({law:p.L.id, n:p.a.n, label:p.a.label}));
+  }catch(e){
+    pending.text = '⚠️ خطأ: ' + e.message;
+    pending.src = [];
+  }
+  S.busy=false; $('#sendbtn').disabled=false;
+  localStorage.setItem(LS.chat, JSON.stringify(S.chat.slice(-40)));
+  refreshChat();
+}
+$('#sendbtn').onclick = sendAsk;
+$('#ask').addEventListener('keydown', e=>{
+  if(e.key==='Enter' && !e.shiftKey && window.innerWidth>720){ e.preventDefault(); sendAsk(); }
+});
+$('#ask').addEventListener('input', e=>{ e.target.style.height='auto'; e.target.style.height=Math.min(120,e.target.scrollHeight)+'px'; });
+
+/* ================= draft ================= */
+$$('#dtype button').forEach(b=>b.onclick=()=>{
+  S.draftType=b.dataset.t;
+  $$('#dtype button').forEach(x=>x.classList.toggle('on',x===b));
+});
+const SYS_DRAFT_M = `أنت محامي مصري بتصيغ مذكرات قانونية. اكتب مذكرة قانونية قصيرة منظمة:
+(١) الوقائع، (٢) الإسناد القانوني مع نص المواد الحرفي ورقمها، (٣) الطلبات، (٤) التاريخ والتوقيع.
+استخدم النصوص المرفقة فقط، ومتألفش نصوص مواد. في الآخر سطر: «⚠️ مسودة تحتاج مراجعة — ليست استشارة قانونية».`;
+const SYS_DRAFT_H = `أنت محامي مصري بتصيغ محاضر (محضر إثبات حالة / محضر شكوى). اكتب محضرًا رسميًا مبسطًا:
+بيانات الأطراف، ثم سرد الوقائع بتسلسل زمني، ثم الإسناد القانوني مع نص المواد الحرفي ورقمها،
+ثم الطلبات، ثم مكان وتاريخ التحرير وأسماء الشهود إن وجدوا.
+استخدم النصوص المرفقة فقط، ومتألفش نصوص مواد. في الآخر سطر: «⚠️ مسودة تحتاج مراجعة — ليست استشارة قانونية».`;
+
+async function doDraft(){
+  if(!apiKey()){ toast('محتاج مفتاح Gemini في الإعدادات'); go('settings'); return; }
+  const facts=$('#dfacts').value.trim();
+  if(!facts){ toast('اكتب الوقائع الأول'); $('#dfacts').focus(); return; }
+  const parts=[$('#dparties').value.trim(), $('#dplace').value.trim(), $('#dreq').value.trim()].filter(Boolean);
+  const query = facts+' '+parts.join(' ');
+  const {picked, block} = chatContext(query);
+  const prompt = `نوع الصياغة: ${S.draftType}
+الوقائع: ${facts}
+${parts.length?'بيانات إضافية: '+parts.join(' | '):''}
+
+النصوص القانونية المتاحة:
+${block}
+
+اكتب ${S.draftType} كامل جاهز للتعديل.`;
+  const btn=$('#draftbtn'); btn.disabled=true; btn.textContent='بيصيغ…';
+  $('#dstatus').innerHTML = `<span class="spin"></span> دورت على ${picked.length} مادة مرتبطة`;
+  try{
+    const out = await gemini(prompt, S.draftType==='مذكرة'? SYS_DRAFT_M : SYS_DRAFT_H);
+    $('#dout').textContent = out;
+    $('#dact').style.display='flex';
+    $('#dstatus').textContent = `تم — استند على ${picked.length} مادة: ` + picked.map(p=>p.a.label).join('، ');
+  }catch(e){
+    $('#dout').textContent = '⚠️ خطأ: '+e.message;
+    $('#dstatus').textContent='';
+  }
+  btn.disabled=false; btn.textContent='صياغة';
+}
+$('#draftbtn').onclick = doDraft;
+$('#copybtn').onclick = async ()=>{ try{ await navigator.clipboard.writeText($('#dout').textContent); toast('اتنسخ'); }catch(e){ toast('مش قادر أنسخ'); } };
+$('#dlbtn').onclick = ()=>{
+  const blob = new Blob([$('#dout').textContent], {type:'text/plain;charset=utf-8'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `${S.draftType}-${new Date().toISOString().slice(0,10)}.txt`;
+  a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),3000);
+};
+$('#sharebtn').onclick = async ()=>{
+  const txt = $('#dout').textContent;
+  if(navigator.share){ try{ await navigator.share({text:txt}); }catch(e){} }
+  else { try{ await navigator.clipboard.writeText(txt); toast('اتنسخ (مفيش مشاركة)'); }catch(e){} }
+};
+
+/* ================= settings ================= */
+const MODELS = ['gemini-2.5-flash','gemini-2.5-flash-lite','gemini-2.0-flash','gemini-flash-latest'];
+function refreshSettings(){
+  $('#keyinput').value = apiKey()? '••••••••••••'+apiKey().slice(-4) : '';
+  $('#keyinput').dataset.masked = apiKey()? '1':'';
+  $('#model').innerHTML = MODELS.map(m=>`<option value="${m}" ${m===curModel()?'selected':''}>${m}</option>`).join('');
+  $('#keystatus').textContent = apiKey()? 'محفوظ على الجهاز ✓' : 'مفيش مفتاح محفوظ';
+  const srcs = S.laws.map(L=>`${L.name} (${L.no}) — ${L.articles.length} مادة · ${L.status}`).join('<br>');
+  $('#aboutsrc').innerHTML = srcs + '<br><span class="small">المصدر: '+S.laws.map(l=>`<a href="${l.url}" target="_blank" rel="noopener">${l.id}</a>`).join(' · ')+'</span>';
+  updatePinUI();
+}
+$('#savekey').onclick = ()=>{
+  const v = $('#keyinput').value.trim();
+  if(!v || v.startsWith('•')){ toast('الصق المفتاح'); return; }
+  localStorage.setItem(LS.key, v);
+  refreshSettings(); toast('اتحفظ المفتاح على جهازك');
+};
+$('#clearkey').onclick = ()=>{ localStorage.removeItem(LS.key); refreshSettings(); toast('اتحذف المفتاح'); };
+$('#model').onchange = e=>{ localStorage.setItem(LS.model, e.target.value); toast('اتغير الموديل'); };
+$('#testkey').onclick = async ()=>{
+  const st=$('#keystatus'); st.innerHTML='<span class="spin"></span> بختبر…';
+  try{
+    const k = apiKey();
+    if(!k) throw new Error('مفيش مفتاح');
+    const r = await fetch(`${GEMINI}/models?key=${encodeURIComponent(k)}`);
+    const j = await r.json();
+    if(!r.ok) throw new Error(j.error?j.error.message:('HTTP '+r.status));
+    const names = (j.models||[]).filter(m=>(m.supportedGenerationMethods||[]).includes('generateContent')).map(m=>m.name.replace('models/',''));
+    const flash = names.filter(n=>/flash/.test(n));
+    if(flash.length){
+      $('#model').innerHTML = flash.map(m=>`<option value="${m}" ${m===curModel()?'selected':''}>${m}</option>`).join('');
+      if(!flash.includes(curModel())){ localStorage.setItem(LS.model, flash[0]); $('#model').value=flash[0]; }
+    }
+    st.textContent = `المفتاح شغال ✓ — ${names.length} موديل متاح`;
+  }catch(e){ st.textContent = 'فشل: '+e.message; }
+};
+$('#clearhist').onclick = ()=>{ S.chat=[]; localStorage.removeItem(LS.chat); refreshChat(); toast('اتمسحت المحادثة'); };
+$('#clearpin').onclick = ()=>{ S.pins=[]; localStorage.removeItem(LS.pins); updatePinUI(); toast('اتمسحت المواد المثبتة'); };
+
+/* ================= init ================= */
+(function init(){
+  S.chat = JSON.parse(localStorage.getItem(LS.chat)||'[]');
+  S.pins = JSON.parse(localStorage.getItem(LS.pins)||'[]');
+  S.law = localStorage.getItem(LS.law)||'all';
+  loadData().then(()=>{ updatePinUI(); refreshSettings(); refreshChat(); });
+  if('serviceWorker' in navigator){
+    window.addEventListener('load', ()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+  }
+})();
+</script>
+</body>
+</html>
