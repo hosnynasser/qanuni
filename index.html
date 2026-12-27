@@ -85,6 +85,7 @@ textarea.f{min-height:96px;resize:vertical}
 .tabbtn{display:flex;gap:8px;margin-bottom:10px}
 .tabbtn button{flex:1;border:1px solid var(--line);background:#fff;border-radius:12px;padding:9px;font:inherit;font-size:14px;cursor:pointer;color:var(--muted)}
 .tabbtn button.on{background:var(--brand);color:#fff;border-color:var(--brand);font-weight:600}
+.out hr{border:0;border-top:1px solid var(--line);margin:10px 0}.out b{color:var(--brand)}
 .out{white-space:pre-wrap;font-size:15px;line-height:1.9;padding:14px;min-height:80px}
 .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 .small{font-size:12px;color:var(--muted)}
@@ -218,6 +219,13 @@ const S = {
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const esc = s => (s||'').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function mdLite(s){
+  let t = esc(s);
+  t = t.replace(/^\s*#{1,4}\s*(.+)$/gm, '<b>$1</b>');
+  t = t.replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
+  t = t.replace(/^\s*---\s*$/gm, '<hr>');
+  return t;
+}
 
 function toast(t){ const el=$('#toast'); el.textContent=t; el.classList.add('on'); clearTimeout(el._t); el._t=setTimeout(()=>el.classList.remove('on'),1900); }
 
@@ -534,7 +542,7 @@ function refreshChat(){
     log.innerHTML = S.chat.map((m,i)=>{
       if(m.role==='user') return `<div class="msg u">${esc(m.text)}</div>`;
       const srcs = (m.src||[]).map(s=>`<button class="srcbtn" data-src="${s.law}:${s.n}">${esc(s.label)}</button>`).join('');
-      return `<div class="msg a">${esc(m.text)}${srcs?`<div class="src">${srcs}</div>`:''}</div>`;
+      return `<div class="msg a">${mdLite(m.text)}${srcs?`<div class="src">${srcs}</div>`:''}</div>`;
     }).join('');
     log.querySelectorAll('.srcbtn').forEach(b=>b.onclick=()=>{
       const [lid,n]=b.dataset.src.split(':');
@@ -608,7 +616,7 @@ ${block}
   $('#dstatus').innerHTML = `<span class="spin"></span> دورت على ${picked.length} مادة مرتبطة`;
   try{
     const out = await gemini(prompt, S.draftType==='مذكرة'? SYS_DRAFT_M : SYS_DRAFT_H);
-    $('#dout').textContent = out;
+    S.draftText = out; $('#dout').innerHTML = mdLite(out);
     $('#dact').style.display='flex';
     $('#dstatus').textContent = `تم — استند على ${picked.length} مادة: ` + picked.map(p=>p.a.label).join('، ');
   }catch(e){
@@ -618,16 +626,16 @@ ${block}
   btn.disabled=false; btn.textContent='صياغة';
 }
 $('#draftbtn').onclick = doDraft;
-$('#copybtn').onclick = async ()=>{ try{ await navigator.clipboard.writeText($('#dout').textContent); toast('اتنسخ'); }catch(e){ toast('مش قادر أنسخ'); } };
+$('#copybtn').onclick = async ()=>{ try{ await navigator.clipboard.writeText(S.draftText||$('#dout').textContent); toast('اتنسخ'); }catch(e){ toast('مش قادر أنسخ'); } };
 $('#dlbtn').onclick = ()=>{
-  const blob = new Blob([$('#dout').textContent], {type:'text/plain;charset=utf-8'});
+  const blob = new Blob([S.draftText||$('#dout').textContent], {type:'text/plain;charset=utf-8'});
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
   a.download = `${S.draftType}-${new Date().toISOString().slice(0,10)}.txt`;
   a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),3000);
 };
 $('#sharebtn').onclick = async ()=>{
-  const txt = $('#dout').textContent;
+  const txt = S.draftText||$('#dout').textContent;
   if(navigator.share){ try{ await navigator.share({text:txt}); }catch(e){} }
   else { try{ await navigator.clipboard.writeText(txt); toast('اتنسخ (مفيش مشاركة)'); }catch(e){} }
 };
