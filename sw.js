@@ -1,5 +1,5 @@
 const CACHE = 'qanuni-v1';
-const SHELL = ['./','./index.html','./manifest.webmanifest','./icon.svg','./data/laws.json'];
+const SHELL = ['./','./index.html','./manifest.webmanifest','./icon.svg','./icon-192.png','./icon-512.png','./data/laws.json'];
 self.addEventListener('install', e=>{
   e.waitUntil(caches.open(CACHE).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting()));
 });

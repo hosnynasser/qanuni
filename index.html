@@ -7,7 +7,7 @@
 <title>المساعد القانوني</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="icon.svg">
+<link rel="apple-touch-icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="المساعد القانوني">
@@ -378,13 +378,13 @@ function openArticle(L,a){
       <h2>${esc(a.label)}</h2>
       <div class="meta">${esc(L.name)} — قانون رقم ${esc(L.no)}<br>${esc(a.crumb||'')}</div>
     </div>
-    ${a.note?`<div class="note">${esc(a.note)}</div>`:''}
-    <div class="article-body">${esc(a.text)}</div>
-    <div class="actions">
+    <div class="actions" style="padding-top:4px">
       <button class="btn small" id="askart">اسأل المساعد عن المادة</button>
       <button class="btn small ghost" id="pinart">${pinned?'✓ مثبتة':'تثبيت للمسودة'}</button>
       <a class="btn small ghost" href="${L.url}" target="_blank" rel="noopener">المصدر ↗</a>
     </div>
+    ${a.note?`<div class="note">${esc(a.note)}</div>`:''}
+    <div class="article-body">${esc(a.text)}</div>
     <div class="small" style="padding:0 16px 16px">${esc(L.status)} · ${esc(L.amend)}</div>`;
   $('#pinart').onclick = ()=>{ togglePin(L,a); openArticle(L,a); };
   $('#askart').onclick = ()=>{ go('chat'); $('#ask').value = `اشرحلي نطاق تطبيق ${a.label} من ${L.name} وإمتى بتتطبق`; $('#ask').focus(); };
