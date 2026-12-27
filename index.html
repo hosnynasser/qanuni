@@ -594,8 +594,8 @@ async function doDraft(){
   const facts=$('#dfacts').value.trim();
   if(!facts){ toast('اكتب الوقائع الأول'); $('#dfacts').focus(); return; }
   const parts=[$('#dparties').value.trim(), $('#dplace').value.trim(), $('#dreq').value.trim()].filter(Boolean);
-  const query = facts+' '+parts.join(' ');
-  const {picked, block} = chatContext(query);
+  // استرجاع المواد من الوقائع وحدها: بيانات الأطراف والمكان بتجيب مواد إجرائية مش ذات صلة
+  const {picked, block} = chatContext(facts);
   const prompt = `نوع الصياغة: ${S.draftType}
 الوقائع: ${facts}
 ${parts.length?'بيانات إضافية: '+parts.join(' | '):''}
