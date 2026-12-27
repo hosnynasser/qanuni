@@ -276,36 +276,62 @@ const SYN = {
   'تهديد':['اكراه','تهديد'], 'تزوير':['زور'], 'اهمال':['خطا','اهمال'],
   'اساءة':['اهانة','سب','قذف'], 'سب':['قذف','اهانة'], 'قتل':['قتل','شروع'],
   'سلاح':['اسلحة','سلاح'], 'مخدرات':['مخدر','جواهر','حشيش'],
-  'تحرش':['تحرش'], 'اغتصاب':['مواقعة','اكراه'], 'خطف':['خطف','اختطاف']
+  'تحرش':['تحرش'], 'اغتصاب':['مواقعة','اكراه'], 'خطف':['خطف','اختطاف'],
+  'تسلل':['تسلق','دخول','بيت','مسكون'], 'مسكن':['مسكون','بيت','منزل','دار']
 };
+const STOP = new Set(['ايه','إيه','اللي','التي','الذي','الذين','من','في','على','عليه','علي','عن','الي','إلى','هو','هي','انا','ده','دي','بس','او','أو','و','يا','مع','بعد','قبل','كل','اي','أي','كيف','ليه','لماذا','هل','اكون','يكون','ممكن','عايز','عاوز','قولي','اشرحلي','بين','حصل','حصلت','واقعه','واقعة','اخر','آخر','ايه','بتنطبق','وايه','العقوبه','عقوبه','قانون','الماده','ماده','المواد','مواد','حالات','حاله','ان','أن','إن','ما','ماذا','هذا','هذه','ذلك','تلك','كان','كانت','تم','وتم','قد','لقد','غير','بشكل','حيث','كما','ايضا','أيضا','فيه','فيها','منه','منها','له','لها','بها','به','عنه','عنها','اليه','اليها','واحد','شخص','نفسه','نفسها','لما','عندما','اذا','إذا','فان','فإن','او','أو']);
 function toGroups(q){
-  const ts = norm(q).split(' ').filter(t=>t.length>1);
+  const ts = norm(q).split(' ').filter(t=>t.length>1 && !STOP.has(t) && !STOP.has(stripAl(t)));
   return ts.map(t=>{
     const base = stripAl(t);
     const alts = SYN[t] || SYN[base] || [];
     return [...new Set([t, ...alts].map(stripAl))];
   });
 }
-function scoreIdx(it, groups){
+function bestRaw(it, g){
   if(!it.w){ it.w = it.t.split(' '); it.ws = it.w.map(stripAl); }
-  let s=0, matched=0;
-  for(const g of groups){
-    let best=0;
-    for(const t of g){
-      let exact=0, pref=0;
-      for(const w of it.ws){ if(w===t) exact++; else if(t.length>2 && w.startsWith(t)) pref++; }
-      const c = it.t.split(t).length-1;
-      const sub = Math.max(0, c-exact-pref);
-      const sc = exact*5 + pref*2 + sub;
-      if(sc>best) best=sc;
-    }
-    if(best>0) matched++;
-    s += best;
+  let best=0;
+  for(const t of g){
+    let exact=0, pref=0;
+    for(const w of it.ws){ if(w===t) exact++; else if(t.length>2 && w.startsWith(t)) pref++; }
+    const c = it.t.split(t).length-1;
+    const sub = Math.max(0, c-exact-pref);
+    const sc = exact*5 + pref*2 + sub;
+    if(sc>best) best=sc;
   }
-  it._m = matched;
-  const head = it.t.slice(0,150);
-  for(const g of groups){ for(const t of g){ if(head.includes(t)){ s += 3; break; } } }
-  return s;
+  return best;
+}
+/* IDF-weighted ranking: rare words (مسكن، ضرب) outweigh common ones (شخص، مبلغ);
+   any word that appears in more than ~6% of the corpus is treated as noise for ranking */
+function rankArticles(groups, laws, limit){
+  if(!groups.length) return [];
+  const rows=[]; const df=new Array(groups.length).fill(0); let N=0;
+  for(const L of laws){
+    for(const it of L.index){
+      N++;
+      const raw = groups.map(g=>bestRaw(it,g));
+      raw.forEach((v,i)=>{ if(v>0) df[i]++; });
+      rows.push({L, a:it.a, raw, it});
+    }
+  }
+  let keep = df.map(d=>d/N <= 0.06);
+  if(!keep.some(Boolean)) keep = df.map(()=>true);
+  const idf = df.map(d=>Math.log(1 + N/(1+d)));
+  const scored = [];
+  for(const r of rows){
+    let s=0, m=0;
+    r.raw.forEach((v,i)=>{ if(keep[i] && v>0){ s += v*idf[i]; m++; } });
+    if(s<=0) continue;
+    r.s=s; r.m=m;
+    const head = r.it.t.slice(0,150);
+    groups.forEach((g,i)=>{ if(keep[i] && r.raw[i]>0){ for(const t of g){ if(head.includes(t)){ r.s += 2*idf[i]; break; } } } });
+    scored.push(r);
+  }
+  const strict = scored.filter(r=>r.m===keep.filter(Boolean).length);
+  let pool = strict.length? strict : scored;
+  if(strict.length) pool.sort((x,y)=>y.s-x.s);
+  else pool.sort((x,y)=> (y.m-x.m) || (y.s-x.s));
+  return pool.slice(0, limit);
 }
 function hlWords(text, terms){
   return esc(text).split(/(\s+)/).map(tok=>{
@@ -353,17 +379,7 @@ function runSearch(){
     }
   }
   if(!hits.length){
-    const all=[];
-    for(const L of laws){
-      for(const it of L.index){
-        const s = scoreIdx(it, groups);
-        if(s>0) all.push({L, a:it.a, s, m:it._m});
-      }
-    }
-    const strict = all.filter(x=>x.m===groups.length);
-    hits = strict.length? strict : all.sort((x,y)=>(y.m-x.m)||(y.s-x.s));
-    if(strict.length) hits.sort((x,y)=>y.s-x.s);
-    hits = hits.slice(0,60);
+    hits = rankArticles(groups, laws, 60);
   } else hits.sort((x,y)=>y.s-x.s);
   if(!hits.length){ box.innerHTML = `<div class="empty">مفيش نتائج لـ «${esc(raw)}». جرّب كلمة تانية أو رقم المادة.</div>`; return; }
   box.innerHTML = hits.map((h,i)=>`
@@ -427,18 +443,7 @@ $('#q').addEventListener('input', ()=>{ clearTimeout(window._qt); window._qt=set
 
 /* ================= retrieval ================= */
 function retrieve(query, k=8){
-  const groups = toGroups(query).filter(g=>g.some(t=>t.length>2));
-  const out = [];
-  for(const L of S.laws){
-    for(const it of L.index){
-      const s = scoreIdx(it, groups);
-      if(s>0) out.push({L, a:it.a, s, m:it._m});
-    }
-  }
-  const strict = out.filter(x=>x.m===groups.length);
-  const pool = strict.length? strict : out.sort((x,y)=>(y.m-x.m)||(y.s-x.s));
-  if(strict.length) pool.sort((x,y)=>y.s-x.s);
-  return pool.slice(0,k);
+  return rankArticles(toGroups(query), S.laws, k);
 }
 function articleBlock(L,a){
   return `[${L.name} — ${a.label}]\n${a.text}${a.note?'\n('+a.note+')':''}`;
