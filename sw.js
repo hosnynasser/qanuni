@@ -1,4 +1,4 @@
-const CACHE = 'qanuni-v5';
+const CACHE = 'qanuni-v6';
 const SHELL = ['./','./index.html','./manifest.webmanifest','./icon.svg','./icon-192.png','./icon-512.png','./data/laws.json'];
 self.addEventListener('install', e=>{
   e.waitUntil(caches.open(CACHE).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting()));
@@ -13,7 +13,10 @@ self.addEventListener('fetch', e=>{
   if(req.method!=='GET') return;
   if(req.url.includes('generativelanguage.googleapis.com')) return;
   const isDoc = req.mode==='navigate' || req.destination==='document';
-  if(isDoc){
+  // the law corpus itself: network-first so a new law shows up on the first open
+  // (a stale corpus would silently hide newly added laws), cache is the offline fallback
+  const isData = req.url.includes('/data/laws.json');
+  if(isDoc || isData){
     // network first so a new deploy shows up immediately; cache is the offline fallback
     e.respondWith(
       fetch(req).then(res=>{
