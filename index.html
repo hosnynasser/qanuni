@@ -81,7 +81,8 @@ main{padding:14px 14px 22px;max-width:720px;margin:0 auto}
 .catopt:active{background:#f2efe7}
 .catopt.on{background:var(--brand-050);color:var(--brand-500);font-weight:600}
 .catopt .n{font-size:11px;color:var(--muted);font-weight:500;font-variant-numeric:tabular-nums}
-.res{margin-top:10px;display:flex;flex-direction:column;gap:9px}
+.res{margin-top:10px;display:flex;flex-direction:column;gap:9px;transition:opacity .16s}
+#v-search.catopen .res{opacity:.38}
 .hit{padding:13px 15px;cursor:pointer}
 .hit:active{background:#faf9f5}
 .hit .top{display:flex;align-items:center;gap:8px;font-size:11.5px;color:var(--muted);flex-wrap:wrap}
@@ -497,11 +498,13 @@ function openCats(){
   const l = $('#catlist'), b = $('#catbtn');
   if(!l || !b) return;
   l.classList.add('on'); b.setAttribute('aria-expanded','true');
+  const v = $('#v-search'); if(v) v.classList.add('catopen');
 }
 function closeCats(){
   const l = $('#catlist'), b = $('#catbtn');
   if(!l || !b) return;
   l.classList.remove('on'); b.setAttribute('aria-expanded','false');
+  const v = $('#v-search'); if(v) v.classList.remove('catopen');
 }
 function toggleCats(){
   const l = $('#catlist');
