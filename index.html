@@ -372,8 +372,15 @@ input.f,textarea.f,select.f{background:var(--card);border:1px solid var(--line-2
 #themeseg{margin:0}
 #themeseg button{padding:9px 8px;font-size:13px}
 
+/* ---------- bottom nav clearance ---------- */
+:root{--navh:73px}
+body{padding-bottom:var(--navh)}
+.composer{bottom:var(--navh)}
+#v-chat.on{padding-bottom:calc(var(--navh) + 12px)}
+nav{padding:8px 6px calc(12px + env(safe-area-inset-bottom))}
+nav button{padding:2px 0 0;gap:3px;line-height:1.25}
+
 /* ---------- misc ---------- */
-.spin{border:2px solid var(--line-2);border-top-color:var(--brand-500)}
 .toast{background:var(--ink);color:var(--bg)}
 .out b{color:var(--brand-500)}
 a{color:var(--brand-500)}
@@ -1285,6 +1292,19 @@ if(window.matchMedia){
   const onChange = ()=>{ if(themePref()==='auto') applyTheme('auto'); };
   if(mq.addEventListener) mq.addEventListener('change', onChange); else if(mq.addListener) mq.addListener(onChange);
 }
+
+/* keep the composer and page clear of the nav + the phone's gesture bar */
+function syncNavH(){
+  const n = document.querySelector('nav');
+  if(!n) return;
+  const h = Math.round(n.getBoundingClientRect().height);
+  if(h > 0) document.documentElement.style.setProperty('--navh', h + 'px');
+}
+syncNavH();
+window.addEventListener('resize', syncNavH);
+window.addEventListener('orientationchange', ()=>setTimeout(syncNavH,150));
+if(window.visualViewport) visualViewport.addEventListener('resize', syncNavH);
+if(document.fonts && document.fonts.ready) document.fonts.ready.then(syncNavH);
 
 /* ================= retrieval ================= */
 function retrieve(query, k=8){
