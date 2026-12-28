@@ -140,6 +140,24 @@ nav button.on::before{content:'';position:absolute;top:0;left:50%;transform:tran
 .micbtn.rec{background:var(--danger-100);border-color:#f0b4b4;color:var(--danger);animation:pulse 1.2s infinite}
 @keyframes pulse{50%{opacity:.5}}
 
+/* ---------- chat toolbar + saved conversations ---------- */
+.chatbar{display:flex;gap:8px;align-items:center;padding:0 0 10px}
+.chatbtn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line-2);background:#fff;color:var(--brand);
+  border-radius:999px;padding:7px 13px;font:inherit;font-size:12.5px;font-weight:500;cursor:pointer;box-shadow:var(--sh-1)}
+.chatbtn:active{background:var(--brand-050)}
+.chatbtn .i{width:16px;height:16px}
+.threads{display:flex;flex-direction:column;gap:9px}
+.thread{display:flex;align-items:center;gap:6px;background:var(--card);border:1px solid var(--line);
+  border-radius:var(--r-md);box-shadow:var(--sh-1);padding:4px 6px}
+.thread.cur{border-color:#cfe0d6;background:var(--brand-050)}
+.thread-main{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:3px;
+  background:none;border:0;padding:9px 6px;font:inherit;text-align:right;cursor:pointer;color:var(--ink)}
+.thread-main .tt{font-size:14px;font-weight:500;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.thread-main .tm{font-size:11px;color:var(--muted)}
+.thread-del{width:34px;height:34px;border-radius:9px;border:1px solid var(--line);background:#fff;color:var(--danger);
+  display:grid;place-items:center;cursor:pointer;flex:0 0 auto}
+.thread-del .i{width:16px;height:16px}
+
 /* ---------- forms ---------- */
 label.f{display:block;font-size:12.5px;font-weight:500;color:var(--muted);margin:14px 0 6px}
 input.f,textarea.f,select.f{width:100%;border:1px solid var(--line-2);border-radius:var(--r-sm);padding:11px 12px;
@@ -192,6 +210,9 @@ a{color:var(--brand-500)}
   <symbol id="i-chevron" viewBox="0 0 24 24"><path d="M14.5 5.5 8 12l6.5 6.5"/></symbol>
   <symbol id="i-key" viewBox="0 0 24 24"><circle cx="15.8" cy="8.2" r="3.7"/><path d="M13.2 10.9 4 20.1"/><path d="M7.2 16.9l2 2"/><path d="M9.6 14.5l2 2"/></symbol>
   <symbol id="i-data" viewBox="0 0 24 24"><ellipse cx="12" cy="5.2" rx="7.5" ry="2.7"/><path d="M4.5 5.2v13.6c0 1.5 3.4 2.7 7.5 2.7s7.5-1.2 7.5-2.7V5.2"/><path d="M4.5 12c0 1.5 3.4 2.7 7.5 2.7s7.5-1.2 7.5-2.7"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5.5v13M5.5 12h13"/></symbol>
+  <symbol id="i-history" viewBox="0 0 24 24"><path d="M3.6 11.2a8.5 8.5 0 1 1 2.2 6"/><path d="M3.2 5.6v5.6h5.6"/><path d="M12 8.2v4.2l3 1.8"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4.5 6.8h15"/><path d="M9.2 6.8V4.9c0-.8.6-1.4 1.4-1.4h2.8c.8 0 1.4.6 1.4 1.4v1.9"/><path d="M6.6 6.8l.9 12.1c.1.9.8 1.6 1.7 1.6h5.6c.9 0 1.6-.7 1.7-1.6l.9-12.1"/><path d="M10.4 10.6v6M13.6 10.6v6"/></symbol>
   <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.7"/><path d="M12 11v5.6"/><path d="M12 7.6h.01"/></symbol>
 </svg>
 
@@ -218,6 +239,10 @@ a{color:var(--brand-500)}
 
   <!-- ========== CHAT ========== -->
   <section class="view on" id="v-chat">
+    <div class="chatbar">
+      <button class="chatbtn" id="newchat" type="button"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg>محادثة جديدة</button>
+      <button class="chatbtn" id="openhist" type="button"><svg class="i" aria-hidden="true"><use href="#i-history"/></svg>المحادثات</button>
+    </div>
     <div id="chatlog"></div>
     <div id="keygate" class="card" style="padding:16px;display:none">
       <b>محتاج مفتاح Gemini</b>
@@ -262,6 +287,14 @@ a{color:var(--brand-500)}
         <button class="btn small ghost" id="sharebtn">مشاركة</button>
       </div>
     </div>
+  </section>
+
+  <!-- ========== SAVED CONVERSATIONS ========== -->
+  <section class="view" id="v-threads">
+    <button class="btn ghost small" id="threadsback" style="margin-bottom:10px"><svg class="i sm" aria-hidden="true"><use href="#i-back"/></svg>رجوع</button>
+    <h3 class="sec">المحادثات المحفوظة</h3>
+    <div class="threads" id="threadlist"></div>
+    <p class="small" style="margin-top:14px">كل محادثة بتتحفظ على جهازك، ومفيش حاجة بتتمسح غير لما تحذفها انت.</p>
   </section>
 
   <!-- ========== SETTINGS ========== -->
@@ -338,11 +371,12 @@ a{color:var(--brand-500)}
 <script>
 /* ================= state ================= */
 const LS = {
-  key:'qanuni.key', keySavedAt:'qanuni.key.saved-at', model:'qanuni.model', chat:'qanuni.chat', pins:'qanuni.pins', law:'qanuni.law'
+  key:'qanuni.key', keySavedAt:'qanuni.key.saved-at', model:'qanuni.model', chat:'qanuni.chat',
+  threads:'qanuni.threads', thread:'qanuni.thread', pins:'qanuni.pins', law:'qanuni.law'
 };
 const S = {
   data:null, laws:[], law:'all', q:'', cur:null,
-  chat:[], pins:[], busy:false, draftType:'محضر', keyEditing:false, view:'chat'
+  chat:[], threads:[], currentId:null, pins:[], busy:false, draftType:'محضر', keyEditing:false, view:'chat'
 };
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
@@ -718,8 +752,105 @@ function updatePinUI(){
   $('#addpin').onclick = ()=> { if(!S.pins.length){ toast('ثبّت مواد من البحث الأول'); return; } go('draft'); toast(`${S.pins.length} مادة مثبتة هتستخدم في الصياغة`); };
 }
 
+/* ================= conversations ================= */
+const DEFAULT_TITLE = 'محادثة جديدة';
+function uid(){ return 't' + Date.now().toString(36) + Math.random().toString(36).slice(2,6); }
+function clip(t, n=46){
+  const x = (t||'').replace(/\s+/g,' ').trim();
+  return x ? (x.length>n ? x.slice(0,n)+'…' : x) : DEFAULT_TITLE;
+}
+function freshThread(){
+  const now = new Date().toISOString();
+  return {id:uid(), title:DEFAULT_TITLE, createdAt:now, updatedAt:now, messages:[]};
+}
+function currentThread(){ return S.threads.find(t=>t.id===S.currentId) || null; }
+function saveThreads(){
+  try{
+    localStorage.setItem(LS.threads, JSON.stringify(S.threads));
+    localStorage.setItem(LS.thread, S.currentId||'');
+  }catch(e){ toast('مساحة التخزين على الجهاز اتملّت — امسح محادثة قديمة'); }
+}
+function loadThreads(){
+  let list = [];
+  try{ list = JSON.parse(localStorage.getItem(LS.threads)||'[]'); }catch(e){}
+  if(!Array.isArray(list)) list = [];
+  if(!list.length){
+    /* ترقية المحادثة الوحيدة القديمة لمحادثة محفوظة بدل ما تضيع */
+    let old = [];
+    try{ old = JSON.parse(localStorage.getItem(LS.chat)||'[]'); }catch(e){}
+    if(Array.isArray(old) && old.length){
+      const t = freshThread();
+      t.messages = old.filter(m=>!m.pending);
+      t.title = clip((t.messages.find(m=>m.role==='user')||{}).text);
+      list = [t];
+    }
+  }
+  S.threads = list;
+  const saved = localStorage.getItem(LS.thread)||'';
+  S.currentId = S.threads.some(t=>t.id===saved) ? saved : (S.threads[0] ? S.threads[0].id : null);
+  if(!S.currentId){
+    const t = freshThread();
+    S.threads.unshift(t); S.currentId = t.id;
+  }
+  S.chat = currentThread().messages;
+  saveThreads();
+}
+function newThread(){
+  const cur = currentThread();
+  if(cur && !cur.messages.length){ toast('المحادثة الحالية لسه فاضية'); go('chat'); return; }
+  const t = freshThread();
+  S.threads.unshift(t); S.currentId = t.id; S.chat = t.messages;
+  saveThreads(); go('chat'); refreshChat();
+  setTimeout(()=>{ try{ $('#ask').focus(); }catch(e){} }, 120);
+}
+function openThread(id){
+  const t = S.threads.find(x=>x.id===id);
+  if(!t) return;
+  S.currentId = t.id; S.chat = t.messages;
+  saveThreads(); go('chat'); refreshChat();
+  setTimeout(()=>{ try{ window.scrollTo(0, document.body.scrollHeight); }catch(e){} }, 80);
+}
+function deleteThread(id){
+  const t = S.threads.find(x=>x.id===id);
+  if(!t) return;
+  if(!confirm('تحذف محادثة «'+t.title+'»؟ مش هينفع ترجعها.')) return;
+  S.threads = S.threads.filter(x=>x.id!==id);
+  if(S.currentId===id){
+    const next = S.threads[0];
+    if(next){ S.currentId = next.id; }
+    else { const f = freshThread(); S.threads.unshift(f); S.currentId = f.id; }
+  }
+  S.chat = currentThread().messages;
+  saveThreads(); renderThreads(); refreshChat();
+  toast('اتمسحت المحادثة');
+}
+function fmtWhen(iso){
+  const d = new Date(iso||Date.now());
+  if(!Number.isFinite(d.getTime())) return '';
+  try{ return new Intl.DateTimeFormat('ar-EG',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'}).format(d); }
+  catch(e){ return d.toLocaleDateString('ar-EG'); }
+}
+function renderThreads(){
+  const box = $('#threadlist');
+  if(!box) return;
+  const list = [...S.threads].sort((a,b)=>String(b.updatedAt||'').localeCompare(String(a.updatedAt||'')));
+  if(!list.length){ box.innerHTML = '<div class="empty">مفيش محادثات محفوظة</div>'; return; }
+  box.innerHTML = list.map(t=>{
+    const asked = t.messages.filter(m=>m.role==='user').length;
+    return `<div class="thread ${t.id===S.currentId?'cur':''}">
+      <button class="thread-main" data-open="${t.id}" type="button">
+        <span class="tt">${esc(t.title||DEFAULT_TITLE)}</span>
+        <span class="tm">${esc(fmtWhen(t.updatedAt))}${asked?' · '+asked+' سؤال':''}</span>
+      </button>
+      <button class="thread-del" data-del="${t.id}" type="button" title="حذف المحادثة" aria-label="حذف المحادثة"><svg class="i" aria-hidden="true"><use href="#i-trash"/></svg></button>
+    </div>`;
+  }).join('');
+  box.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>openThread(b.dataset.open));
+  box.querySelectorAll('[data-del]').forEach(b=>b.onclick=ev=>{ ev.stopPropagation(); deleteThread(b.dataset.del); });
+}
+
 const NAV_APP='qanuni-history-v1';
-const NAV_VIEWS=new Set(['search','article','chat','draft','settings','key-settings','data','about']);
+const NAV_VIEWS=new Set(['search','article','chat','draft','settings','key-settings','data','about','threads']);
 function routeState(view,depth=0){
   const state={app:NAV_APP,view,depth,scrollY:0};
   if(view==='article' && S.cur) state.article={law:S.cur.L.id,number:S.cur.a.n};
@@ -746,7 +877,7 @@ function renderRoute(state,restoreScroll=false){
     $('#togglekey').setAttribute('aria-pressed','false');
   }
   $$('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+view));
-  const activeNav=['key-settings','data','about'].includes(view)?'settings':view;
+  const activeNav=['key-settings','data','about'].includes(view)?'settings':(view==='threads'?'chat':view);
   $$('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===activeNav));
   window.scrollTo(0,restoreScroll?Math.max(0,Number(state.scrollY)||0):0);
   if(view==='chat') refreshChat();
@@ -756,6 +887,7 @@ function renderRoute(state,restoreScroll=false){
     refreshKeySettings();
   }
   if(view==='data') updatePinUI();
+  if(view==='threads') renderThreads();
   if(view==='about') refreshAbout();
   if(view==='draft') updatePinUI();
 }
@@ -802,6 +934,9 @@ function initNavigation(){
 }
 $$('nav button').forEach(b=>b.onclick=()=>go(b.dataset.v));
 $('#backbtn').onclick=()=>goBack('search');
+$('#newchat').onclick=newThread;
+$('#openhist').onclick=()=>go('threads');
+$('#threadsback').onclick=()=>goBack('chat');
 $('#q').addEventListener('input', ()=>{ clearTimeout(window._qt); window._qt=setTimeout(runSearch,140); });
 
 /* ================= retrieval ================= */
@@ -952,8 +1087,14 @@ async function sendAsk(){
   if(!apiKey()){ refreshChat(); toast('محتاج مفتاح Gemini في الإعدادات'); return; }
   S.busy = true; $('#sendbtn').disabled = true;
   ta.value=''; ta.style.height='auto';
-  const past = S.chat.slice(0,-1);
+  const past = S.chat.slice();
   S.chat.push({role:'user', text});
+  const th = currentThread();
+  if(th){
+    if(!th.title || th.title===DEFAULT_TITLE) th.title = clip(text);
+    th.updatedAt = new Date().toISOString();
+  }
+  saveThreads();
   const pending = {role:'assistant', text:'', pending:true};
   S.chat.push(pending); refreshChat();
   /* البحث بآخر سؤالين مع بعض: إجابة المستخدم على سؤال متابعة لازم تفضل في نفس الموضوع */
@@ -972,7 +1113,9 @@ async function sendAsk(){
     pending.src = []; pending.pending = false;
   }
   S.busy=false; $('#sendbtn').disabled=false;
-  localStorage.setItem(LS.chat, JSON.stringify(S.chat.filter(m=>!m.pending).slice(-40)));
+  const done = currentThread();
+  if(done) done.updatedAt = new Date().toISOString();
+  saveThreads();
   refreshChat();
 }
 $('#sendbtn').onclick = sendAsk;
@@ -1335,13 +1478,20 @@ $('#testkey').onclick = async ()=>{
     st.textContent = `المفتاح شغال ✓ — ${names.length} موديل متاح، المختار: ${curModel()}`;
   }catch(e){ st.textContent = 'فشل: '+safeErrorText(e); }
 };
-$('#clearhist').onclick = ()=>{ S.chat=[]; localStorage.removeItem(LS.chat); refreshChat(); toast('اتمسحت المحادثة'); };
+$('#clearhist').onclick = ()=>{
+  const th = currentThread();
+  if(!th) return;
+  if(!th.messages.length){ toast('المحادثة الحالية فاضية'); return; }
+  if(!confirm('تمسح رسايل المحادثة الحالية؟ باقي المحادثات مش هتتأثر.')) return;
+  th.messages = []; th.title = DEFAULT_TITLE; th.updatedAt = new Date().toISOString();
+  S.chat = th.messages; saveThreads(); refreshChat(); toast('اتمسحت المحادثة');
+};
 $('#clearpin').onclick = ()=>{ S.pins=[]; localStorage.removeItem(LS.pins); updatePinUI(); toast('اتمسحت المواد المثبتة'); };
 
 /* ================= init ================= */
 (function init(){
   initNavigation();
-  S.chat = JSON.parse(localStorage.getItem(LS.chat)||'[]');
+  loadThreads();
   S.pins = JSON.parse(localStorage.getItem(LS.pins)||'[]');
   S.law = localStorage.getItem(LS.law)||'all';
   loadData().then(()=>{
