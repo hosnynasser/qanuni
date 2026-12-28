@@ -100,6 +100,13 @@ h3.sec{font-size:14px;color:var(--muted);margin:20px 0 8px;font-weight:600}
 .spin{display:inline-block;width:14px;height:14px;border:2px solid #cfd8d3;border-top-color:var(--brand);
   border-radius:50%;animation:sp .8s linear infinite;vertical-align:-2px}
 @keyframes sp{to{transform:rotate(360deg)}}
+.micbtn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:#fff;
+  color:var(--brand);border-radius:999px;padding:6px 12px;font:inherit;font-size:13px;cursor:pointer;margin-bottom:6px}
+.micbtn.rec{background:#fdeeee;border-color:#f0b4b4;color:#a33;animation:pulse 1.2s infinite}
+@keyframes pulse{50%{opacity:.5}}
+.mic{width:46px;height:46px;border-radius:50%;border:1px solid var(--line);background:#fff;color:var(--brand);
+  font-size:18px;flex:0 0 auto;cursor:pointer}
+.mic.rec{background:#fdeeee;border-color:#f0b4b4;color:#a33;animation:pulse 1.2s infinite}
 .toast{position:fixed;bottom:calc(80px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);
   background:#182420;color:#fff;padding:9px 16px;border-radius:999px;font-size:13px;z-index:99;opacity:0;
   transition:opacity .2s;pointer-events:none}
@@ -139,6 +146,7 @@ h3.sec{font-size:14px;color:var(--muted);margin:20px 0 8px;font-weight:600}
     </div>
     <div class="composer">
       <textarea id="ask" rows="1" placeholder="اكتب واقعة أو سؤال قانوني…"></textarea>
+      <button class="mic" id="askmic" type="button" data-voice="ask" title="إدخال بالصوت" aria-label="إدخال بالصوت">🎤</button>
       <button class="send" id="sendbtn" title="إرسال">↑</button>
     </div>
   </section>
@@ -151,7 +159,8 @@ h3.sec{font-size:14px;color:var(--muted);margin:20px 0 8px;font-weight:600}
       <button data-t="مذكرة">مذكرة</button>
     </div>
     <div class="card" style="padding:14px">
-      <label class="f">الوقائع / موضوع الشكوى</label>
+      <label class="f" for="dfacts">الوقائع / موضوع الشكوى</label>
+      <button class="micbtn" id="dfactsmic" type="button" data-voice="dfacts">🎤 إملاء بالصوت</button>
       <textarea class="f" id="dfacts" placeholder="مثال: المتهم تعدى على المجني عليه بالضرب فأحدث إصابات، وتم تحرير تقرير طبي…"></textarea>
       <label class="f">الأطراف</label>
       <input class="f" id="dparties" placeholder="المجني عليه: … / المتهم: …">
@@ -169,7 +178,8 @@ h3.sec{font-size:14px;color:var(--muted);margin:20px 0 8px;font-weight:600}
     <div class="card"><div class="out" id="dout">—</div>
       <div class="actions" id="dact" style="display:none">
         <button class="btn small" id="copybtn">نسخ</button>
-        <button class="btn small ghost" id="dlbtn">تنزيل txt</button>
+        <button class="btn small ghost" id="docxbtn">Word (.docx)</button>
+        <button class="btn small ghost" id="pdfbtn">PDF</button>
         <button class="btn small ghost" id="sharebtn">مشاركة</button>
       </div>
     </div>
@@ -860,18 +870,215 @@ ${block}
 }
 $('#draftbtn').onclick = doDraft;
 $('#copybtn').onclick = async ()=>{ try{ await navigator.clipboard.writeText(S.draftText||$('#dout').textContent); toast('اتنسخ'); }catch(e){ toast('مش قادر أنسخ'); } };
-$('#dlbtn').onclick = ()=>{
-  const blob = new Blob([S.draftText||$('#dout').textContent], {type:'text/plain;charset=utf-8'});
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = `${S.draftType}-${new Date().toISOString().slice(0,10)}.txt`;
-  a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),3000);
+/* ================= export: Word (.docx) + PDF ================= */
+function draftBody(){
+  const t = S.draftText || ($('#dout').textContent||'').trim();
+  return (t && t !== '—') ? t : '';
+}
+function draftTitle(){
+  return `${S.draftType} — ${new Date().toLocaleDateString('ar-EG')}`;
+}
+function xmlEsc(x){
+  return String(x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+/* ---- ZIP (store, no compression) — a .docx is a zip of XML parts ---- */
+const CRC_TABLE = (()=>{ const t = new Uint32Array(256);
+  for(let n=0;n<256;n++){ let c=n; for(let k=0;k<8;k++) c = (c & 1) ? (0xEDB88320 ^ (c>>>1)) : (c>>>1); t[n]=c>>>0; }
+  return t; })();
+function crc32(u8){ let c=0xFFFFFFFF; for(let i=0;i<u8.length;i++) c = CRC_TABLE[(c ^ u8[i]) & 0xFF] ^ (c>>>8); return (c ^ 0xFFFFFFFF)>>>0; }
+function u8cat(list){
+  let n=0; for(const a of list) n += a.length;
+  const out = new Uint8Array(n); let o=0;
+  for(const a of list){ out.set(a,o); o += a.length; }
+  return out;
+}
+function u16(v){ return new Uint8Array([v & 255, (v>>8) & 255]); }
+function u32(v){ return new Uint8Array([v & 255, (v>>8) & 255, (v>>16) & 255, (v>>24) & 255]); }
+function zipStore(files){
+  const enc = new TextEncoder();
+  const local = [], central = [];
+  let offset = 0;
+  for(const f of files){
+    const name = enc.encode(f.name);
+    const data = typeof f.data === 'string' ? enc.encode(f.data) : f.data;
+    const crc = crc32(data);
+    const head = u8cat([u32(0x04034b50), u16(20), u16(0x0800), u16(0), u16(0), u16(0),
+                        u32(crc), u32(data.length), u32(data.length), u16(name.length), u16(0), name]);
+    local.push(head, data);
+    central.push(u8cat([u32(0x02014b50), u16(20), u16(20), u16(0x0800), u16(0), u16(0), u16(0),
+                        u32(crc), u32(data.length), u32(data.length), u16(name.length), u16(0), u16(0),
+                        u16(0), u16(0), u32(0), u32(offset), name]));
+    offset += head.length + data.length;
+  }
+  const cd = u8cat(central);
+  const eocd = u8cat([u32(0x06054b50), u16(0), u16(0), u16(files.length), u16(files.length),
+                      u32(cd.length), u32(offset), u16(0)]);
+  return u8cat([...local, cd, eocd]);
+}
+function docxParagraph(line, kind){
+  const t = line.replace(/\*\*/g,'').replace(/^#{1,4}\s*/,'');
+  if(!t.trim()) return '<w:p/>';
+  const bold = kind==='title' ? '<w:b/>' : '';
+  const align = kind==='title' ? '<w:jc w:val="center"/>' : (kind==='foot' ? '<w:jc w:val="center"/>' : '<w:jc w:val="both"/>');
+  const size = kind==='title' ? '<w:sz w:val="32"/><w:szCs w:val="34"/>' : (kind==='foot' ? '<w:sz w:val="18"/><w:szCs w:val="18"/>' : '');
+  return `<w:p><w:pPr><w:bidi/>${align}<w:spacing w:after="120" w:line="360" w:lineRule="auto"/></w:pPr>`
+       + `<w:r><w:rPr><w:rtl/>${bold}${size}<w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" w:cs="Traditional Arabic"/></w:rPr>`
+       + `<w:t xml:space="preserve">${xmlEsc(t)}</w:t></w:r></w:p>`;
+}
+function buildDocx(title, text){
+  const lines = text.split('\n');
+  const body = [docxParagraph(title, 'title')]
+    .concat([docxParagraph('المساعد القانوني — ' + new Date().toLocaleDateString('ar-EG'), 'foot')])
+    .concat(lines.map(l => docxParagraph(l)))
+    .concat([docxParagraph('مسودة أُعدت بمساعدة تطبيق قانوني — تحتاج مراجعة المحامي قبل التقديم، وليست استشارة قانونية.', 'foot')]);
+  const doc = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+    + '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>'
+    + body.join('')
+    + '<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1134"/></w:sectPr>'
+    + '</w:body></w:document>';
+  const types = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+    + '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'
+    + '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>'
+    + '<Default Extension="xml" ContentType="application/xml"/>'
+    + '<Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>'
+    + '<Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/>'
+    + '</Types>';
+  const rels = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+    + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+    + '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/>'
+    + '</Relationships>';
+  const drels = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+    + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+    + '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>'
+    + '</Relationships>';
+  const styles = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+    + '<w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:docDefaults>'
+    + '<w:rPrDefault><w:rPr><w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" w:cs="Traditional Arabic"/>'
+    + '<w:sz w:val="24"/><w:szCs w:val="26"/><w:rtl/></w:rPr></w:rPrDefault>'
+    + '<w:pPrDefault><w:pPr><w:bidi/><w:jc w:val="both"/></w:pPr></w:pPrDefault>'
+    + '</w:docDefaults></w:styles>';
+  return zipStore([
+    {name:'[Content_Types].xml', data:types},
+    {name:'_rels/.rels', data:rels},
+    {name:'word/_rels/document.xml.rels', data:drels},
+    {name:'word/styles.xml', data:styles},
+    {name:'word/document.xml', data:doc}
+  ]);
+}
+$('#docxbtn').onclick = ()=>{
+  const text = draftBody();
+  if(!text){ toast('مفيش نص للتصدير'); return; }
+  try{
+    const bytes = buildDocx(draftTitle(), text);
+    const blob = new Blob([bytes], {type:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'});
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `${S.draftType}-${new Date().toISOString().slice(0,10)}.docx`;
+    a.click();
+    setTimeout(()=>URL.revokeObjectURL(a.href), 5000);
+    toast('اتنزّل ملف Word');
+  }catch(e){ toast('مش قادر أصدّر Word'); }
+};
+
+/* ---- PDF: نفس المستند عبر طباعة المتصفح (حفظ كـ PDF) — بلا مكتبات ولا سيرفر ---- */
+function printHtml(title, text){
+  const esc2 = esc;
+  const paras = text.split('\n').map(l=>{
+    const t = l.trim();
+    if(!t) return '<p class="sp"></p>';
+    if(/^#{1,4}\s/.test(t)) return `<h3>${esc2(t.replace(/^#{1,4}\s*/,''))}</h3>`;
+    if(/^---$/.test(t)) return '<hr>';
+    return `<p>${esc2(t.replace(/\*\*/g,''))}</p>`;
+  }).join('');
+  return `<!doctype html><html dir="rtl" lang="ar"><head><meta charset="utf-8"><title>${esc2(title)}</title>
+<style>
+@page{size:A4;margin:18mm}
+body{font-family:"Noto Naskh Arabic","Traditional Arabic",serif;font-size:14pt;line-height:1.95;color:#111}
+h1{font-size:18pt;text-align:center;margin:0 0 4px}
+.meta{text-align:center;color:#555;font-size:11pt;margin-bottom:16px}
+h3{font-size:15pt;margin:14px 0 6px;color:#0f3d2e}
+p{margin:0 0 8px;text-align:justify}
+.sp{height:6px}
+hr{border:0;border-top:1px solid #bbb;margin:10px 0}
+.foot{margin-top:22px;font-size:10pt;color:#666;border-top:1px solid #ddd;padding-top:8px;text-align:center}
+</style></head><body>
+<h1>${esc2(title)}</h1>
+<div class="meta">المساعد القانوني — ${new Date().toLocaleDateString('ar-EG')}</div>
+${paras}
+<div class="foot">مسودة أُعدت بمساعدة تطبيق قانوني — تحتاج مراجعة المحامي قبل التقديم، وليست استشارة قانونية.</div>
+</body></html>`;
+}
+$('#pdfbtn').onclick = ()=>{
+  const text = draftBody();
+  if(!text){ toast('مفيش نص للتصدير'); return; }
+  const html = printHtml(draftTitle(), text);
+  let w = null;
+  try{ w = window.open('', '_blank'); }catch(e){}
+  if(w && w.document){
+    w.document.open(); w.document.write(html); w.document.close();
+    setTimeout(()=>{ try{ w.focus(); w.print(); }catch(e){} }, 500);
+    toast('اختار «حفظ كـ PDF» من نافذة الطباعة');
+    return;
+  }
+  const f = document.createElement('iframe');
+  f.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0';
+  document.body.appendChild(f);
+  f.srcdoc = html;
+  f.onload = () => { setTimeout(()=>{ try{ f.contentWindow.focus(); f.contentWindow.print(); }catch(e){ toast('مش قادر أفتح الطباعة'); } }, 300); };
 };
 $('#sharebtn').onclick = async ()=>{
   const txt = S.draftText||$('#dout').textContent;
   if(navigator.share){ try{ await navigator.share({text:txt}); }catch(e){} }
   else { try{ await navigator.clipboard.writeText(txt); toast('اتنسخ (مفيش مشاركة)'); }catch(e){} }
 };
+
+/* ================= voice input (Web Speech API, ar-EG) ================= */
+const SRClass = window.SpeechRecognition || window.webkitSpeechRecognition;
+let activeRec = null, activeBtn = null;
+function stopVoice(){
+  if(activeRec){ try{ activeRec.stop(); }catch(e){} }
+  if(activeBtn) activeBtn.classList.remove('rec');
+  activeRec = null; activeBtn = null;
+}
+function startVoice(btn){
+  const id = btn.dataset.voice;
+  const field = document.getElementById(id);
+  if(!field){ return; }
+  if(activeRec && activeBtn === btn){ stopVoice(); return; }
+  if(!SRClass){
+    toast('الإدخال بالصوت محتاج Chrome أو متصفح بيدعم Web Speech');
+    return;
+  }
+  stopVoice();
+  const rec = new SRClass();
+  rec.lang = 'ar-EG';
+  rec.interimResults = true;
+  rec.continuous = false;
+  rec.maxAlternatives = 1;
+  const base = field.value.trim();
+  rec.onresult = e => {
+    let txt = '';
+    for(let i = e.resultIndex; i < e.results.length; i++) txt += e.results[i][0].transcript;
+    field.value = (base ? base + ' ' : '') + txt.trim();
+    field.dispatchEvent(new Event('input', {bubbles:true}));
+  };
+  rec.onerror = e => {
+    const map = { 'not-allowed':'المايك مرفوض — اسمح للميكروفون من إعدادات المتصفح',
+                  'no-speech':'مسمعتش حاجة، جرّب تاني', 'network':'الإملاء محتاج إنترنت',
+                  'audio-capture':'مفيش مايك متاح' };
+    toast(map[e.error] || ('مشكلة في الصوت: ' + e.error));
+  };
+  rec.onend = () => {
+    if(activeRec === rec){ btn.classList.remove('rec'); activeRec = null; activeBtn = null; }
+  };
+  try{
+    rec.start();
+    activeRec = rec; activeBtn = btn; btn.classList.add('rec');
+  }catch(e){ toast('مش قادر أبدأ الإدخال بالصوت'); }
+}
+document.querySelectorAll('[data-voice]').forEach(b=>{
+  b.addEventListener('click', ev=>{ ev.preventDefault(); startVoice(b); });
+});
 
 /* ================= settings ================= */
 function refreshAbout(){
