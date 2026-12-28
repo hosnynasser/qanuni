@@ -57,6 +57,8 @@ header .sub{font-size:10.5px;font-weight:400;opacity:.62;margin-top:1px;letter-s
 
 main{padding:14px 14px 22px;max-width:720px;margin:0 auto}
 .view{display:none}.view.on{display:block}
+#v-chat.on{display:flex;flex-direction:column;min-height:calc(100dvh - var(--navh) - 100px - env(safe-area-inset-bottom))}
+#chatlog{flex:1 1 auto}
 .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg);box-shadow:var(--sh-1)}
 
 /* ---------- search ---------- */
@@ -812,19 +814,29 @@ function articleBlock(L,a){
 }
 /* المواد اللي بتحكم الموضوع نفسه: بنجيبها من نطاق المفهوم حتى لو لفظ المستخدم
    مش موجود حرفيًا في نص المادة (مثال: «خيانة أمانة» ← ٣٤٠–٣٤٣) */
-function scopeArticles(fired, limit=6){
-  const out = [], seen = new Set();
-  for(const c of fired) for(const [law, a, b] of (c.scope||[])){
-    const L = lawById(law); if(!L) continue;
-    for(const art of L.articles){
-      const m = /^(\d+)/.exec(art.n||''); if(!m) continue;
-      const num = +m[1];
-      if(num < a || num > b) continue;
-      const key = L.id+':'+art.n;
-      if(seen.has(key)) continue;
-      seen.add(key); out.push({L, a:art});
-      if(out.length >= limit) return out;
+function scopeArticles(fired, limit=8){
+  /* بنوزع المواد على المفاهيم اللي اشتغلت بالتبادل، عشان كل مفهوم ياخد حصته
+     ومفهوم واحدش ما يبلعش النتايج كلها */
+  const lists = fired.map(c=>{
+    const arr = [];
+    for(const [law, a, b] of (c.scope||[])){
+      const L = lawById(law); if(!L) continue;
+      for(const art of L.articles){
+        const m = /^(\d+)/.exec(art.n||''); if(!m) continue;
+        const num = +m[1];
+        if(num < a || num > b) continue;
+        arr.push({L, a:art});
+      }
     }
+    return arr;
+  });
+  const out = [], seen = new Set();
+  for(let k=0; k<8; k++) for(const list of lists){
+    const it = list[k]; if(!it) continue;
+    const key = it.L.id+':'+it.a.n;
+    if(seen.has(key)) continue;
+    seen.add(key); out.push(it);
+    if(out.length >= limit) return out;
   }
   return out;
 }
@@ -955,7 +967,7 @@ async function sendAsk(){
   try{
     const ans = await gemini(prompt, SYS_BASE);
     pending.text = ans; pending.pending = false;
-    pending.src = picked.map(p=>({law:p.L.id, n:p.a.n, label:p.a.label}));
+    pending.src = picked.slice(0,8).map(p=>({law:p.L.id, n:p.a.n, label:p.a.label}));
   }catch(e){
     pending.text = '⚠️ خطأ: ' + safeErrorText(e);
     pending.src = []; pending.pending = false;
