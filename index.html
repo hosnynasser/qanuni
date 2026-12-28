@@ -385,7 +385,15 @@ body{padding-bottom:var(--navh)}
 nav{padding:8px 6px calc(12px + env(safe-area-inset-bottom))}
 nav button{padding:2px 0 0;gap:3px;line-height:1.25}
 
+.dpin{width:30px;height:30px;border-radius:8px;border:0;background:none;color:var(--muted);display:grid;place-items:center;cursor:pointer;flex:0 0 auto;opacity:.55}
+.dpin .i{width:16px;height:16px}
+.dpin.on{color:var(--brand-500);background:var(--brand-050);opacity:1}
+.dpin:active{background:var(--brand-050)}
+.dgroup.dpinned{color:var(--brand-500)}
+.drow.pinned .dt{font-weight:600}
+
 /* ---------- misc ---------- */
+.spin{border:2px solid var(--line-2);border-top-color:var(--brand-500)}
 .toast{background:var(--ink);color:var(--bg)}
 .out b{color:var(--brand-500)}
 a{color:var(--brand-500)}
@@ -413,6 +421,7 @@ a{color:var(--brand-500)}
   <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.7"/><path d="M12 11v5.6"/><path d="M12 7.6h.01"/></symbol>
   <symbol id="i-scales" viewBox="0 0 24 24"><path d="M12 3.6v15.8"/><path d="M8 19.4h8"/><path d="M4.6 7.2h14.8"/><path d="M4.6 7.2v1.7"/><path d="M1.9 9.4h5.4"/><path d="M1.9 9.4a2.7 2.7 0 0 0 5.4 0"/><path d="M19.4 7.2v1.7"/><path d="M16.7 9.4h5.4"/><path d="M16.7 9.4a2.7 2.7 0 0 0 5.4 0"/></symbol>
   <symbol id="i-theme" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.4"/><path d="M12 3.6v16.8"/><path d="M12 3.6a8.4 8.4 0 0 1 0 16.8"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M9.6 3.5h4.8l-.7 4.9 3.2 3.4H7.1l3.2-3.4z"/><path d="M12 11.8v8.7"/></symbol>
 </svg>
 
 <header>
@@ -1129,26 +1138,43 @@ function renderDrawer(){
   const box = $('#dlist');
   if(!box) return;
   const list = [...S.threads].sort((a,b)=>String(b.updatedAt||'').localeCompare(String(a.updatedAt||'')));
-  const groups = ['اليوم','أمس','أقدم'];
+  const rowOf = t=>{
+    const asked = t.messages.filter(m=>m.role==='user').length;
+    return `<div class="drow ${t.id===S.currentId?'cur':''} ${t.pinned?'pinned':''}">
+      <button class="dopen" data-open="${t.id}" type="button">
+        <span class="dt">${esc(t.title||DEFAULT_TITLE)}</span>
+        <span class="dd">${esc(timeLabel(t.updatedAt))}${asked?' · '+asked+' سؤال':''}</span>
+      </button>
+      <button class="dpin ${t.pinned?'on':''}" data-pin="${t.id}" type="button" title="${t.pinned?'إلغاء التثبيت':'تثبيت المحادثة'}" aria-label="${t.pinned?'إلغاء التثبيت':'تثبيت المحادثة'}" aria-pressed="${t.pinned?'true':'false'}"><svg class="i" aria-hidden="true"><use href="#i-pin"/></svg></button>
+      <button class="ddel" data-del="${t.id}" type="button" title="حذف المحادثة" aria-label="حذف المحادثة"><svg class="i" aria-hidden="true"><use href="#i-trash"/></svg></button>
+    </div>`;
+  };
+  const pinned = list.filter(t=>t.pinned).sort((a,b)=>(a.pinnedAt||0)-(b.pinnedAt||0));
+  const rest = list.filter(t=>!t.pinned);
   let html = '';
-  for(const g of groups){
-    const items = list.filter(t=>dayGroup(t.updatedAt)===g);
+  if(pinned.length){
+    html += `<div class="dgroup dpinned">مثبتة</div>`;
+    html += pinned.map(rowOf).join('');
+  }
+  for(const g of ['اليوم','أمس','أقدم']){
+    const items = rest.filter(t=>dayGroup(t.updatedAt)===g);
     if(!items.length) continue;
     html += `<div class="dgroup">${g}</div>`;
-    html += items.map(t=>{
-      const asked = t.messages.filter(m=>m.role==='user').length;
-      return `<div class="drow ${t.id===S.currentId?'cur':''}">
-        <button class="dopen" data-open="${t.id}" type="button">
-          <span class="dt">${esc(t.title||DEFAULT_TITLE)}</span>
-          <span class="dd">${esc(timeLabel(t.updatedAt))}${asked?' · '+asked+' سؤال':''}</span>
-        </button>
-        <button class="ddel" data-del="${t.id}" type="button" title="حذف المحادثة" aria-label="حذف المحادثة"><svg class="i" aria-hidden="true"><use href="#i-trash"/></svg></button>
-      </div>`;
-    }).join('');
+    html += items.map(rowOf).join('');
   }
   box.innerHTML = html || '<div class="empty">مفيش محادثات محفوظة</div>';
   box.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>openThread(b.dataset.open));
+  box.querySelectorAll('[data-pin]').forEach(b=>b.onclick=ev=>{ ev.stopPropagation(); toggleThreadPin(b.dataset.pin); });
   box.querySelectorAll('[data-del]').forEach(b=>b.onclick=ev=>{ ev.stopPropagation(); deleteThread(b.dataset.del); });
+}
+function toggleThreadPin(id){
+  const t = S.threads.find(x=>x.id===id);
+  if(!t) return;
+  if(t.pinned){ delete t.pinned; delete t.pinnedAt; }
+  else { t.pinned = true; t.pinnedAt = Date.now(); }
+  saveThreads();
+  renderDrawer();
+  toast(t.pinned ? 'المحادثة اتثبتت' : 'المحادثة اتشالت من المثبتة');
 }
 function openDrawer(){
   renderDrawer();
