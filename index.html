@@ -49,7 +49,7 @@ main{padding:14px 14px 20px;max-width:720px;margin:0 auto}
 mark{background:#fff0b3;color:inherit;border-radius:3px;padding:0 1px}
 .empty{color:var(--muted);text-align:center;padding:26px 10px;font-size:14px}
 nav{position:fixed;bottom:0;left:0;right:0;z-index:30;background:rgba(255,255,255,.96);
-  backdrop-filter:blur(10px);border-top:1px solid var(--line);display:flex;direction:ltr;
+  backdrop-filter:blur(10px);border-top:1px solid var(--line);display:flex;direction:rtl;
   padding-bottom:env(safe-area-inset-bottom)}
 nav button{flex:1;background:none;border:0;padding:8px 0 9px;color:var(--muted);font:inherit;font-size:11px;
   direction:rtl;
@@ -88,6 +88,12 @@ textarea.f{min-height:96px;resize:vertical}
 .tabbtn button.on{background:var(--brand);color:#fff;border-color:var(--brand);font-weight:600}
 .out hr{border:0;border-top:1px solid var(--line);margin:10px 0}.out b{color:var(--brand)}
 .out{white-space:pre-wrap;font-size:15px;line-height:1.9;padding:14px;min-height:80px}
+.settings-list{display:flex;flex-direction:column;gap:10px}
+.settings-entry{width:100%;display:flex;align-items:center;gap:10px;padding:12px 14px;text-align:right;
+  font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);cursor:pointer}
+.settings-entry .icon{font-size:19px;line-height:1}
+.settings-entry .label{flex:1}
+.settings-entry .arrow{font-size:12px;color:var(--muted)}
 .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 .small{font-size:12px;color:var(--muted)}
 h3.sec{font-size:14px;color:var(--muted);margin:20px 0 8px;font-weight:600}
@@ -171,26 +177,10 @@ h3.sec{font-size:14px;color:var(--muted);margin:20px 0 8px;font-weight:600}
 
   <!-- ========== SETTINGS ========== -->
   <section class="view" id="v-settings">
-    <div class="card" style="padding:14px">
-      <label class="f">الموديل</label>
-      <select class="f" id="model"></select>
-    </div>
-    <h3 class="sec">عن التطبيق</h3>
-    <div class="card" style="padding:14px" id="aboutbox">
-      <p class="small" id="aboutsrc"></p>
-      <p class="small">النصوص من مكتبة القوانين (الحصوة وشركاه) ومطابقة على «فاهم قانون». التطبيق بيشتغل أوفلاين بعد أول تحميل.</p>
-      <p class="small"><b>تنبيه:</b> ده مساعد للصياغة والبحث، مش استشارة قانونية. راجع النص الرسمي بالجريدة الرسمية قبل أي إجراء.</p>
-    </div>
-    <h3 class="sec">بياناتي</h3>
-    <div class="card" style="padding:14px">
-      <div class="row">
-        <button class="btn small ghost" id="clearhist">مسح المحادثة</button>
-        <button class="btn small ghost" id="clearpin">مسح المواد المثبتة</button>
-      </div>
-      <p class="small" id="pinsum" style="margin-top:8px"></p>
-    </div>
-    <div style="margin-top:12px;text-align:center">
-      <button id="openkeysettings" type="button" style="border:0;background:transparent;padding:6px 10px;color:var(--muted);font:inherit;font-size:12px;cursor:pointer">إعدادات المفتاح</button>
+    <div class="settings-list">
+      <button class="card settings-entry" id="openkeysettings" type="button"><span class="icon" aria-hidden="true">🔑</span><span class="label">إعدادات المفتاح</span><span class="arrow" aria-hidden="true">‹</span></button>
+      <button class="card settings-entry" id="opendata" type="button"><span class="icon" aria-hidden="true">🗂️</span><span class="label">بياناتي</span><span class="arrow" aria-hidden="true">‹</span></button>
+      <button class="card settings-entry" id="openabout" type="button"><span class="icon" aria-hidden="true">ℹ️</span><span class="label">عن التطبيق</span><span class="arrow" aria-hidden="true">‹</span></button>
     </div>
   </section>
 
@@ -221,6 +211,30 @@ h3.sec{font-size:14px;color:var(--muted);margin:20px 0 8px;font-weight:600}
           <button class="btn small ghost" id="cancelkey" type="button">إلغاء</button>
         </div>
       </div>
+      <label class="f" for="model">الموديل</label>
+      <select class="f" id="model"></select>
+    </div>
+  </section>
+
+  <section class="view" id="v-data">
+    <button class="btn ghost small" id="databack" style="margin-bottom:10px">→ رجوع للإعدادات</button>
+    <h3 class="sec">بياناتي</h3>
+    <div class="card" style="padding:14px">
+      <div class="row">
+        <button class="btn small ghost" id="clearhist">مسح المحادثة</button>
+        <button class="btn small ghost" id="clearpin">مسح المواد المثبتة</button>
+      </div>
+      <p class="small" id="pinsum" style="margin-top:8px"></p>
+    </div>
+  </section>
+
+  <section class="view" id="v-about">
+    <button class="btn ghost small" id="aboutback" style="margin-bottom:10px">→ رجوع للإعدادات</button>
+    <h3 class="sec">عن التطبيق</h3>
+    <div class="card" style="padding:14px" id="aboutbox">
+      <p class="small" id="aboutsrc"></p>
+      <p class="small">النصوص من مكتبة القوانين (الحصوة وشركاه) ومطابقة على «فاهم قانون». التطبيق بيشتغل أوفلاين بعد أول تحميل.</p>
+      <p class="small"><b>تنبيه:</b> ده مساعد للصياغة والبحث، مش استشارة قانونية. راجع النص الرسمي بالجريدة الرسمية قبل أي إجراء.</p>
     </div>
   </section>
 </main>
@@ -468,12 +482,13 @@ function go(v){
   }
   $$('.view').forEach(x=>x.classList.remove('on'));
   $('#v-'+v).classList.add('on');
-  const activeNav = v==='key-settings'? 'settings':v;
+  const activeNav = ['key-settings','data','about'].includes(v)? 'settings':v;
   $$('nav button').forEach(b=>b.classList.toggle('on', b.dataset.v===activeNav));
   window.scrollTo({top:0});
   if(v==='chat') refreshChat();
-  if(v==='settings') refreshSettings();
   if(v==='key-settings') refreshKeySettings();
+  if(v==='data') updatePinUI();
+  if(v==='about') refreshAbout();
   if(v==='draft') updatePinUI();
 }
 $$('nav button').forEach(b=>b.onclick=()=>go(b.dataset.v));
@@ -672,13 +687,12 @@ $('#sharebtn').onclick = async ()=>{
 };
 
 /* ================= settings ================= */
-function refreshSettings(){
-  $('#model').innerHTML = MODELS.map(m=>`<option value="${m}" ${m===curModel()?'selected':''}>${m}</option>`).join('');
+function refreshAbout(){
   const srcs = S.laws.map(L=>`${L.name} (${L.no}) — ${L.articles.length} مادة · ${L.status}`).join('<br>');
   $('#aboutsrc').innerHTML = srcs + '<br><span class="small">المصدر: '+S.laws.map(l=>`<a href="${l.url}" target="_blank" rel="noopener">${l.id}</a>`).join(' · ')+'</span>';
-  updatePinUI();
 }
 function refreshKeySettings(){
+  $('#model').innerHTML = [...new Set([curModel(),...MODELS])].map(m=>`<option value="${m}" ${m===curModel()?'selected':''}>${m}</option>`).join('');
   const key=apiKey();
   const editing=S.keyEditing;
   if(!editing){
@@ -719,7 +733,11 @@ function safeErrorText(error, secret=apiKey()){
   return text;
 }
 $('#openkeysettings').onclick=()=>go('key-settings');
+$('#opendata').onclick=()=>go('data');
+$('#openabout').onclick=()=>go('about');
 $('#keyback').onclick=()=>go('settings');
+$('#databack').onclick=()=>go('settings');
+$('#aboutback').onclick=()=>go('settings');
 $('#addkey').onclick=()=>setKeyEditing(true);
 $('#savekey').onclick=()=>{
   const v=$('#keyinput').value.trim();
@@ -775,7 +793,7 @@ $('#clearpin').onclick = ()=>{ S.pins=[]; localStorage.removeItem(LS.pins); upda
   S.chat = JSON.parse(localStorage.getItem(LS.chat)||'[]');
   S.pins = JSON.parse(localStorage.getItem(LS.pins)||'[]');
   S.law = localStorage.getItem(LS.law)||'all';
-  loadData().then(()=>{ updatePinUI(); refreshSettings(); refreshChat(); });
+  loadData().then(()=>{ refreshAbout(); updatePinUI(); refreshChat(); });
   if('serviceWorker' in navigator){
     window.addEventListener('load', ()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
   }
