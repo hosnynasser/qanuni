@@ -284,10 +284,13 @@ function numNorm(s){ return norm(s).replace(/ /g,''); }
 async function loadData(){
   const r = await fetch('data/laws.json');
   S.data = await r.json();
-  S.laws = S.data.laws.map(L => ({
-    ...L,
-    index: L.articles.map(a => ({a, t:norm(a.text+' '+a.label+' '+a.crumb)}))
-  }));
+  S.laws = S.data.laws;
+  S.docs = [];
+  for(const L of S.laws) for(const a of L.articles){
+    S.docs.push({L, a, law:L.id, n:a.n, label:a.label, text:a.text, crumb:a.crumb||'',
+                 phraseText:norm(a.text+' '+a.label+' '+(a.crumb||''))});
+  }
+  S.idx = buildIndex(S.docs);
   buildLawChips();
   runSearch();
 }
@@ -315,71 +318,178 @@ function stripAl(w){
   if(w.length>3 && w.startsWith('ال')) w = w.slice(2);
   return w;
 }
-const SYN = {
-  'نصب':['احتيال','احتيالية','توصل'], 'خيانة':['امانة','بدد','اختلس','وديعة'],
-  'امانة':['وديعة','بدد','اختلس'], 'تبديد':['بدد'], 'اختلاس':['اختلس'],
-  'اكراه':['تهديد','اكراه','قوة'], 'ايصال':['تمسك','مخالصة','وديعة'],
-  'ضرب':['جرح','ايداء','اصابة'], 'جرح':['ضرب','اصابة'], 'رشوة':['ارتشاء','رشوة'],
-  'تهديد':['اكراه','تهديد'], 'تزوير':['زور'], 'اهمال':['خطا','اهمال'],
-  'اساءة':['اهانة','سب','قذف'], 'سب':['قذف','اهانة'], 'قتل':['قتل','شروع'],
-  'سلاح':['اسلحة','سلاح'], 'مخدرات':['مخدر','جواهر','حشيش'],
-  'تحرش':['تحرش'], 'اغتصاب':['مواقعة','اكراه'], 'خطف':['خطف','اختطاف'],
-  'تسلل':['تسلق','دخول','بيت','مسكون'], 'مسكن':['مسكون','بيت','منزل','دار']
-};
-const STOP = new Set(['ايه','إيه','اللي','التي','الذي','الذين','من','في','على','عليه','علي','عن','الي','إلى','هو','هي','انا','ده','دي','بس','او','أو','و','يا','مع','بعد','قبل','كل','اي','أي','كيف','ليه','لماذا','هل','اكون','يكون','ممكن','عايز','عاوز','قولي','اشرحلي','بين','حصل','حصلت','واقعه','واقعة','اخر','آخر','ايه','بتنطبق','وايه','العقوبه','عقوبه','قانون','الماده','ماده','المواد','مواد','حالات','حاله','ان','أن','إن','ما','ماذا','هذا','هذه','ذلك','تلك','كان','كانت','تم','وتم','قد','لقد','غير','بشكل','حيث','كما','ايضا','أيضا','فيه','فيها','منه','منها','له','لها','بها','به','عنه','عنها','اليه','اليها','واحد','شخص','نفسه','نفسها','لما','عندما','اذا','إذا','فان','فإن','او','أو']);
-function toGroups(q){
-  const ts = norm(q).split(' ').filter(t=>t.length>1 && !STOP.has(t) && !STOP.has(stripAl(t)));
-  return ts.map(t=>{
-    const base = stripAl(t);
-    const alts = SYN[t] || SYN[base] || [];
-    return [...new Set([t, ...alts].map(stripAl))];
-  });
-}
-function bestRaw(it, g){
-  if(!it.w){ it.w = it.t.split(' '); it.ws = it.w.map(stripAl); }
-  let best=0;
-  for(const t of g){
-    let exact=0, pref=0;
-    for(const w of it.ws){ if(w===t) exact++; else if(t.length>2 && w.startsWith(t)) pref++; }
-    const c = it.t.split(t).length-1;
-    const sub = Math.max(0, c-exact-pref);
-    const sc = exact*5 + pref*2 + sub;
-    if(sc>best) best=sc;
+/* light Arabic stemmer: drops ال/بال/وال prefixes and common suffixes so
+   "السرقة" و"سرقات" و"سرقة" كلهم كلمة واحدة في البحث */
+const SUF = ['هما','كما','ها','هم','نا','كم','ات','ون','ين','ان','ه','ي'];
+function stem(w){
+  w = stripAl(w);
+  for(const s of SUF){
+    if(w.length >= s.length + 3 && w.endsWith(s)) return w.slice(0, -s.length);
   }
-  return best;
+  return w;
 }
-/* IDF-weighted ranking: rare words (مسكن، ضرب) outweigh common ones (شخص، مبلغ);
-   any word that appears in more than ~6% of the corpus is treated as noise for ranking */
-function rankArticles(groups, laws, limit){
-  if(!groups.length) return [];
-  const rows=[]; const df=new Array(groups.length).fill(0); let N=0;
-  for(const L of laws){
-    for(const it of L.index){
-      N++;
-      const raw = groups.map(g=>bestRaw(it,g));
-      raw.forEach((v,i)=>{ if(v>0) df[i]++; });
-      rows.push({L, a:it.a, raw, it});
+const STOP = new Set(['ايه','إيه','اللي','التي','الذي','الذين','من','في','على','عليه','علي','عن','الي','إلى','هو','هي','انا','ده','دي','بس','او','أو','و','يا','مع','بعد','قبل','كل','اي','أي','كيف','ليه','لماذا','هل','اكون','يكون','ممكن','عايز','عاوز','قولي','اشرحلي','بين','حصل','حصلت','واقعه','واقعة','اخر','آخر','بتنطبق','وايه','العقوبه','عقوبه','قانون','الماده','ماده','المواد','مواد','حالات','حاله','ان','أن','إن','ما','ماذا','هذا','هذه','ذلك','تلك','كان','كانت','تم','وتم','قد','لقد','غير','بشكل','حيث','كما','ايضا','أيضا','فيه','فيها','منه','منها','له','لها','بها','به','عنه','عنها','اليه','اليها','واحد','شخص','نفسه','نفسها','لما','عندما','اذا','إذا','فان','فإن']);
+
+/* خريطة المفاهيم: كلمات المحامي ← الألفاظ الحرفية في القانون + المواد اللي بتحكم الموضوع.
+   كلها مراجَعة على نص المواد نفسها؛ الهدف إن «خيانة أمانة» توصل للمادة ٣٤١ اللي مش بتقول
+   «خيانة أمانة» أصلاً، بل «اختلس أو بدد … وديعة». */
+const CONCEPTS = [
+  {q:['خيانه','امانه','خيانة امانة','خائن','خون','امانات'],
+   exp:['اختلس','بدد','استعمل','وديعه','عاريه','رهن','وكيل','تمسك','مخالصه','اضرار','خان','ايصال'],
+   scope:[['penal',340,343]]},
+  {q:['نصب','احتيال','نصاب','محتال'],
+   exp:['توصل','احتياليه','ايهام','استيلاء','طرق','كذب'],
+   scope:[['penal',336,338]]},
+  {q:['سرقه','سارق','سرق'],
+   exp:['اختلس','سلب','تسلق','كسر','ليل','حيازه','مسروقه','اكراه','منقول'],
+   scope:[['penal',311,327]]},
+  {q:['رشوه','ارتشاء','مرتشي','راشي'],
+   exp:['موظف','عمومي','اتجار','وظيفه','عطيه','وعد'],
+   scope:[['penal',103,111]]},
+  {q:['تزوير','مزور','زور'],
+   exp:['زور','محرر','رسمي','تقليد','ختم','امضاء','بياض','قلد'],
+   scope:[['penal',206,227]]},
+  {q:['قتل','قاتل'],
+   exp:['قتل','شروع','عمد','ترصد','اصرار','سم'],
+   scope:[['penal',230,235]]},
+  {q:['ضرب','اعتداء','مشاجره','ايذاء','جرح'],
+   exp:['ضرب','جرح','اصابه','عاهه','مرض','قوه','ايداء'],
+   scope:[['penal',240,244]]},
+  {q:['مخدرات','مخدر','حشيش','هيروين','كوكايين','تعاطي'],
+   exp:['جواهر','مخدره','اتجار','احراز','حيازه','زرع','جلب','تعاطي'],
+   scope:[['drugs',1,68]]},
+  {q:['نفقه','انفاق'],
+   exp:['نفقه','انفاق','مسكن','كسوه','علاج','مهر','اجره','امتناع'],
+   scope:[['family25',1,13],['family1929',16,18],['family2000',71,79]]},
+  {q:['طلاق','تطليق','خلع','مطلقه'],
+   exp:['طلاق','تطليق','خلع','فسخ','عده','بينونه','رجعي','ضرر'],
+   scope:[['family1929',1,15],['family2000',20,25]]},
+  {q:['حضانه','حاضنه','صغير'],
+   exp:['حضانه','صغير','طفل','رؤيه','اسقاط','ولايه'],
+   scope:[['family1929',20,21]]},
+  {q:['ايجار','مستاجر','مؤجر','اجاره'],
+   exp:['ايجار','مؤجر','مستاجر','اجره','عين','اخلاء','انتفاع'],
+   scope:[['civil',558,630]]},
+  {q:['تعويض','ضرر','مسؤوليه','مسئوليه'],
+   exp:['تعويض','ضرر','مسؤوليه','خطا','سبب','اتفاقي'],
+   scope:[['civil',163,225]]},
+  {q:['اثبات','دليل','ادله'],
+   exp:['اثبات','دليل','شهاده','اقرار','يمين','محرر','خبره','قرينه'],
+   scope:[['evidence',1,165]]},
+  {q:['عقد','تعاقد','اتفاق'],
+   exp:['عقد','تعاقد','ايجاب','قبول','اراده','تراض','التزام'],
+   scope:[['civil',89,163]]},
+];
+
+function queryTerms(q){
+  const words = norm(q).split(' ').filter(w=>w.length>1 && !STOP.has(w) && !STOP.has(stripAl(w)));
+  const base = [...new Set(words.map(stem))];
+  const fired = [];
+  for(const c of CONCEPTS){
+    for(const phrase of c.q){
+      const pw = norm(phrase).split(' ').map(stem);
+      if(pw.length && pw.every(p=>base.some(b=>b===p || (p.length>2 && b.startsWith(p)) || (b.length>2 && p.startsWith(b))))){
+        fired.push(c); break;
+      }
     }
   }
-  let keep = df.map(d=>d/N <= 0.06);
-  if(!keep.some(Boolean)) keep = df.map(()=>true);
-  const idf = df.map(d=>Math.log(1 + N/(1+d)));
-  const scored = [];
-  for(const r of rows){
-    let s=0, m=0;
-    r.raw.forEach((v,i)=>{ if(keep[i] && v>0){ s += v*idf[i]; m++; } });
-    if(s<=0) continue;
-    r.s=s; r.m=m;
-    const head = r.it.t.slice(0,150);
-    groups.forEach((g,i)=>{ if(keep[i] && r.raw[i]>0){ for(const t of g){ if(head.includes(t)){ r.s += 2*idf[i]; break; } } } });
-    scored.push(r);
-  }
-  const strict = scored.filter(r=>r.m===keep.filter(Boolean).length);
-  let pool = strict.length? strict : scored;
-  if(strict.length) pool.sort((x,y)=>y.s-x.s);
-  else pool.sort((x,y)=> (y.m-x.m) || (y.s-x.s));
-  return pool.slice(0, limit);
+  const exp = [...new Set(fired.flatMap(c=>c.exp.map(stem)))].filter(t=>!base.includes(t));
+  return {base, exp, fired, phrase: base.length>1 ? base.join(' ') : ''};
 }
+
+/* فهرس مقلوب: كلمة ← [رقم المادة، تكرارها، …] */
+function buildIndex(docs){
+  const post = new Map(), crumbPost = new Map();
+  const push = (m, k, i) => {
+    let a = m.get(k);
+    if(!a){ a = []; m.set(k, a); }
+    const n = a.length;
+    if(n && a[n-2] === i) a[n-1]++;
+    else a.push(i, 1);
+  };
+  docs.forEach((d, i) => {
+    const seen = new Map();
+    for(const w of norm(d.text + ' ' + d.label).split(' ')){
+      if(w.length < 2) continue;
+      const s = stem(w);
+      seen.set(s, (seen.get(s)||0)+1);
+    }
+    for(const [s, c] of seen) for(let k=0;k<c;k++) push(post, s, i);
+    const cs = new Set();
+    for(const w of norm(d.crumb||'').split(' ')) if(w.length>1) cs.add(stem(w));
+    for(const s of cs) push(crumbPost, s, i);
+  });
+  return {post, crumbPost, N: docs.length};
+}
+
+function rankSearch(idx, docs, q, limit, lawFilter){
+  const {base, exp, fired, phrase} = queryTerms(q);
+  if(!base.length) return [];
+  const ok = d => !lawFilter || lawFilter.has(d.law);
+  const idf = t => {
+    const a = idx.post.get(t);
+    const df = a ? a.length/2 : 0;
+    return Math.log(1 + idx.N/(1+df));
+  };
+  const litIdf = base.map(idf);
+  const idfSum = litIdf.reduce((a,b)=>a+b,0) || 1;
+  const scores = new Map();
+  const add = (i, v) => scores.set(i, (scores.get(i)||0) + v);
+  const present = new Map();
+
+  base.forEach((t, ti) => {
+    const a = idx.post.get(t);
+    if(a) for(let k=0;k<a.length;k+=2){
+      const i = a[k];
+      if(!ok(docs[i])) continue;
+      add(i, litIdf[ti] * (1 + Math.log(a[k+1])));
+      present.set(i, (present.get(i)||0) | (1<<ti));
+    }
+    const c = idx.crumbPost.get(t);
+    if(c) for(let k=0;k<c.length;k+=2){ if(ok(docs[c[k]])) add(c[k], 0.6*litIdf[ti]); }
+  });
+
+  const expScores = new Map();
+  exp.forEach(t => {
+    const a = idx.post.get(t);
+    if(!a) return;
+    const w = idf(t) * 0.55;
+    for(let k=0;k<a.length;k+=2){
+      const i = a[k];
+      if(!ok(docs[i])) continue;
+      expScores.set(i, (expScores.get(i)||0) + w*(1+Math.log(a[k+1])));
+    }
+  });
+
+  const scopeBonus = d => {
+    if(!fired.length) return 0;
+    const m = /^(\d+)/.exec(d.n);
+    if(!m) return 0;
+    const num = +m[1];
+    for(const c of fired) for(const [law, a, b] of c.scope)
+      if(law === d.law && num >= a && num <= b) return 140;
+    return 0;
+  };
+  const full = (1<<base.length) - 1;
+  const out = [];
+  for(const [i, lit] of scores){
+    const d = docs[i];
+    let sc = lit;
+    if(base.length>1 && (present.get(i)||0) === full) sc += 1.5*idfSum;
+    if(phrase && d.phraseText.indexOf(phrase) >= 0) sc += 3*idfSum;
+    if(fired.length) sc = 0.45*sc + (expScores.get(i)||0) + scopeBonus(d);
+    out.push([sc, i]);
+  }
+  if(fired.length){
+    for(const [i, v] of expScores){
+      if(scores.has(i)) continue;
+      out.push([v + scopeBonus(docs[i]), i]);
+    }
+  }
+  out.sort((x,y)=>y[0]-x[0]);
+  return out.slice(0, limit).map(([sc,i])=>docs[i]);
+}
+
 function hlWords(text, terms){
   return esc(text).split(/(\s+)/).map(tok=>{
     const n = norm(tok);
@@ -413,23 +523,32 @@ function runSearch(){
   const qn = numNorm(raw);
   const isNum = /^\d+$/.test(qn);
   let hits = [];
-  const groups = isNum? [] : toGroups(raw);
   const terms = isNum? [] : norm(raw).split(' ').filter(t=>t.length>1);
   if(isNum){
     for(const L of laws){
       for(const a of L.articles){
         const an = numNorm(a.n);
         if(an===qn) hits.push({L,a,s:100});
-        else if(an===qn+'مكرر') hits.push({L,a,s:70});
+        else if(an===qn+'مكرر' || an.startsWith(qn+'مكرر')) hits.push({L,a,s:70});
         else if(an.startsWith(qn)) hits.push({L,a,s:30});
       }
     }
+    hits.sort((x,y)=>y.s-x.s);
   }
   if(!hits.length){
-    hits = rankArticles(groups, laws, 60);
-  } else hits.sort((x,y)=>y.s-x.s);
+    const filter = S.law==='all' ? null : new Set([S.law]);
+    hits = rankSearch(S.idx, S.docs, raw, 60, filter).map(d=>({L:d.L, a:d.a}));
+  }
   if(!hits.length){ box.innerHTML = `<div class="empty">مفيش نتائج لـ «${esc(raw)}». جرّب كلمة تانية أو رقم المادة.</div>`; return; }
-  box.innerHTML = hits.map((h,i)=>`
+  let hint = '';
+  if(!isNum){
+    const qt = queryTerms(raw);
+    if(qt.fired.length){
+      const words = [...new Set(qt.exp.slice(0,6))];
+      hint = `<div class="small" style="margin:6px 2px 0">بحث بالمعنى — بيدور كمان على ألفاظ القانون: ${esc(words.join(' · '))}</div>`;
+    }
+  }
+  box.innerHTML = hint + hits.map((h,i)=>`
     <div class="card hit" data-i="${i}">
       <div class="top">${lawBadge(h.L)}<span>${esc(h.a.crumb||'')}</span></div>
       <div class="num">${esc(h.a.label)}</div>
@@ -565,7 +684,7 @@ $('#q').addEventListener('input', ()=>{ clearTimeout(window._qt); window._qt=set
 
 /* ================= retrieval ================= */
 function retrieve(query, k=8){
-  return rankArticles(toGroups(query), S.laws, k);
+  return rankSearch(S.idx, S.docs, query, k).map(d=>({L:d.L, a:d.a}));
 }
 function articleBlock(L,a){
   return `[${L.name} — ${a.label}]\n${a.text}${a.note?'\n('+a.note+')':''}`;
