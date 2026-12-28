@@ -517,7 +517,9 @@ function queryTerms(q){
     }
   }
   const exp = [...new Set(fired.flatMap(c=>c.exp.map(stem)))].filter(t=>!base.includes(t));
-  return {base, exp, fired, phrase: base.length>1 ? base.join(' ') : ''};
+  /* نفس الكلمات بس بشكلها اللي يتقرأ، للعرض في سطر «بحث بالمعنى» */
+  const expWords = [...new Set(fired.flatMap(c=>c.exp))].filter(w=>!base.includes(stem(w)));
+  return {base, exp, expWords, fired, phrase: base.length>1 ? base.join(' ') : ''};
 }
 
 /* فهرس مقلوب: كلمة ← [رقم المادة، تكرارها، …] */
@@ -667,7 +669,7 @@ function runSearch(){
   if(!isNum){
     const qt = queryTerms(raw);
     if(qt.fired.length){
-      const words = [...new Set(qt.exp.slice(0,6))];
+      const words = [...new Set((qt.expWords||qt.exp).slice(0,6))];
       hint = `<div class="small" style="margin:6px 2px 0">بحث بالمعنى — بيدور كمان على ألفاظ القانون: ${esc(words.join(' · '))}</div>`;
     }
   }
@@ -967,7 +969,7 @@ async function sendAsk(){
   try{
     const ans = await gemini(prompt, SYS_BASE);
     pending.text = ans; pending.pending = false;
-    pending.src = picked.slice(0,8).map(p=>({law:p.L.id, n:p.a.n, label:p.a.label}));
+    pending.src = picked.slice(0,8).map(p=>({law:p.L.id, n:p.a.n, label:p.a.label+' · '+(p.L.short||p.L.name)}));
   }catch(e){
     pending.text = '⚠️ خطأ: ' + safeErrorText(e);
     pending.src = []; pending.pending = false;
@@ -1240,7 +1242,7 @@ document.querySelectorAll('[data-voice]').forEach(b=>{
 /* ================= settings ================= */
 function refreshAbout(){
   const srcs = S.laws.map(L=>`${L.name} (${L.no}) — ${L.articles.length} مادة · ${L.status}`).join('<br>');
-  $('#aboutsrc').innerHTML = srcs + '<br><span class="small">المصدر: '+S.laws.map(l=>`<a href="${l.url}" target="_blank" rel="noopener">${l.id}</a>`).join(' · ')+'</span>';
+  $('#aboutsrc').innerHTML = srcs + '<br><span class="small">المصدر: '+S.laws.map(l=>`<a href="${l.url}" target="_blank" rel="noopener">${esc(l.short||l.name)}</a>`).join(' · ')+'</span>';
 }
 function refreshKeySettings(){
   $('#model').innerHTML = [...new Set([curModel(),...MODELS])].map(m=>`<option value="${m}" ${m===curModel()?'selected':''}>${m}</option>`).join('');
