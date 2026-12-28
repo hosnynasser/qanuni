@@ -49,9 +49,10 @@ main{padding:14px 14px 20px;max-width:720px;margin:0 auto}
 mark{background:#fff0b3;color:inherit;border-radius:3px;padding:0 1px}
 .empty{color:var(--muted);text-align:center;padding:26px 10px;font-size:14px}
 nav{position:fixed;bottom:0;left:0;right:0;z-index:30;background:rgba(255,255,255,.96);
-  backdrop-filter:blur(10px);border-top:1px solid var(--line);display:flex;
+  backdrop-filter:blur(10px);border-top:1px solid var(--line);display:flex;direction:ltr;
   padding-bottom:env(safe-area-inset-bottom)}
 nav button{flex:1;background:none;border:0;padding:8px 0 9px;color:var(--muted);font:inherit;font-size:11px;
+  direction:rtl;
   display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer}
 nav button .ic{font-size:19px;line-height:1}
 nav button.on{color:var(--brand);font-weight:700}
@@ -128,7 +129,7 @@ h3.sec{font-size:14px;color:var(--muted);margin:20px 0 8px;font-weight:600}
     <div id="keygate" class="card" style="padding:16px;display:none">
       <b>محتاج مفتاح Gemini</b>
       <p class="small" style="margin:6px 0 0">افتح الإعدادات والصق مفتاحك، بيتخزن على جهازك بس.</p>
-      <div class="row"><button class="btn small" onclick="go('settings')">فتح الإعدادات</button></div>
+      <div class="row"><button class="btn small" onclick="go('key-settings')">فتح الإعدادات</button></div>
     </div>
     <div class="composer">
       <textarea id="ask" rows="1" placeholder="اكتب واقعة أو سؤال قانوني…"></textarea>
@@ -171,27 +172,6 @@ h3.sec{font-size:14px;color:var(--muted);margin:20px 0 8px;font-weight:600}
   <!-- ========== SETTINGS ========== -->
   <section class="view" id="v-settings">
     <div class="card" style="padding:14px">
-      <b>مفتاح Gemini API</b>
-      <p class="small" style="margin:4px 0 8px">بيتخزن على جهازك (localStorage) وبس، ومش بيتبعت لأي حد غير Google. اعمله من aistudio.google.com/apikey.</p>
-      <div id="keysaved" style="display:none">
-        <div class="small" id="keysummary" dir="ltr" style="text-align:left;font-size:15px;font-weight:700;color:var(--brand)"></div>
-        <div class="small" id="keydate" style="margin-top:2px"></div>
-        <div class="row">
-          <button class="btn small" id="changekey">تغيير المفتاح</button>
-          <button class="btn small ghost" id="clearkey">حذف المفتاح</button>
-          <button class="btn small ghost" id="testkey">اختبار الاتصال</button>
-        </div>
-      </div>
-      <div id="keyeditor">
-        <label class="f" for="keyinput">المفتاح الجديد</label>
-        <input class="f" id="keyinput" type="password" placeholder="AIza…" dir="ltr" style="text-align:left" autocomplete="off" autocapitalize="off" spellcheck="false">
-        <div class="row">
-          <button class="btn small" id="savekey">حفظ</button>
-          <button class="btn small ghost" id="togglekey" type="button" aria-pressed="false" style="display:none">إظهار</button>
-          <button class="btn small ghost" id="cancelkey" type="button" style="display:none">إلغاء</button>
-        </div>
-      </div>
-      <div class="small" id="keystatus" style="margin-top:8px"></div>
       <label class="f">الموديل</label>
       <select class="f" id="model"></select>
     </div>
@@ -209,12 +189,45 @@ h3.sec{font-size:14px;color:var(--muted);margin:20px 0 8px;font-weight:600}
       </div>
       <p class="small" id="pinsum" style="margin-top:8px"></p>
     </div>
+    <div style="margin-top:12px;text-align:center">
+      <button id="openkeysettings" type="button" style="border:0;background:transparent;padding:6px 10px;color:var(--muted);font:inherit;font-size:12px;cursor:pointer">إعدادات المفتاح</button>
+    </div>
+  </section>
+
+  <section class="view" id="v-key-settings">
+    <button class="btn ghost small" id="keyback" style="margin-bottom:10px">→ رجوع للإعدادات</button>
+    <div class="card" style="padding:14px">
+      <b>إعدادات المفتاح</b>
+      <p class="small" style="margin:4px 0 8px">مفتاح Gemini بيتخزن على جهازك بس، وبيتستخدم مع Google.</p>
+      <div id="keysaved" style="display:none">
+        <div class="small" id="keystatus" style="margin-top:8px">محفوظ على الجهاز ✓</div>
+        <div class="small" id="keydate" style="margin-top:2px"></div>
+        <div class="row">
+          <button class="btn small" id="changekey">تغيير المفتاح</button>
+          <button class="btn small ghost" id="clearkey">حذف المفتاح</button>
+          <button class="btn small ghost" id="testkey">اختبار الاتصال</button>
+        </div>
+      </div>
+      <div id="keyempty" style="display:none">
+        <p class="small">مفيش مفتاح محفوظ.</p>
+        <button class="btn small" id="addkey">إضافة مفتاح</button>
+      </div>
+      <div id="keyeditor" style="display:none">
+        <label class="f" for="keyinput">المفتاح الجديد</label>
+        <input class="f" id="keyinput" type="password" placeholder="AIza…" dir="ltr" style="text-align:left" autocomplete="off" autocapitalize="off" spellcheck="false">
+        <div class="row">
+          <button class="btn small" id="savekey">حفظ</button>
+          <button class="btn small ghost" id="togglekey" type="button" aria-pressed="false" style="display:none">إظهار</button>
+          <button class="btn small ghost" id="cancelkey" type="button">إلغاء</button>
+        </div>
+      </div>
+    </div>
   </section>
 </main>
 
 <nav>
-  <button data-v="search"><span class="ic">🔍</span>بحث</button>
   <button class="on" data-v="chat"><span class="ic">💬</span>المساعد</button>
+  <button data-v="search"><span class="ic">🔍</span>بحث</button>
   <button data-v="draft"><span class="ic">📝</span>صياغة</button>
   <button data-v="settings"><span class="ic">⚙️</span>إعدادات</button>
 </nav>
@@ -226,7 +239,7 @@ const LS = {
 };
 const S = {
   data:null, laws:[], law:'all', q:'', cur:null,
-  chat:[], pins:[], busy:false, draftType:'محضر'
+  chat:[], pins:[], busy:false, draftType:'محضر', keyEditing:false
 };
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
@@ -449,12 +462,18 @@ function updatePinUI(){
 
 /* ================= navigation ================= */
 function go(v){
+  if(v==='key-settings'){
+    S.keyEditing=false;
+    $('#keyinput').value='';
+  }
   $$('.view').forEach(x=>x.classList.remove('on'));
   $('#v-'+v).classList.add('on');
-  $$('nav button').forEach(b=>b.classList.toggle('on', b.dataset.v===v));
+  const activeNav = v==='key-settings'? 'settings':v;
+  $$('nav button').forEach(b=>b.classList.toggle('on', b.dataset.v===activeNav));
   window.scrollTo({top:0});
   if(v==='chat') refreshChat();
   if(v==='settings') refreshSettings();
+  if(v==='key-settings') refreshKeySettings();
   if(v==='draft') updatePinUI();
 }
 $$('nav button').forEach(b=>b.onclick=()=>go(b.dataset.v));
@@ -654,43 +673,42 @@ $('#sharebtn').onclick = async ()=>{
 
 /* ================= settings ================= */
 function refreshSettings(){
-  const key = apiKey();
-  $('#keyinput').value = '';
-  $('#keyinput').type = 'password';
-  $('#togglekey').style.display = 'none';
-  $('#togglekey').textContent = 'إظهار';
-  $('#togglekey').setAttribute('aria-pressed','false');
-  $('#keysaved').style.display = key? 'block':'none';
-  $('#keyeditor').style.display = key? 'none':'block';
-  $('#cancelkey').style.display = key? 'inline-block':'none';
-  if(key){
-    $('#keysummary').textContent = '•••••••• ' + key.slice(-4);
-    const savedAt = localStorage.getItem(LS.keySavedAt);
-    const savedDate = savedAt ? new Date(savedAt) : null;
-    const dateText = savedDate && Number.isFinite(savedDate.getTime()) ? new Intl.DateTimeFormat('ar-EG',{dateStyle:'medium'}).format(savedDate) : 'تاريخ الحفظ غير متاح';
-    $('#keydate').textContent = 'تاريخ الحفظ: ' + dateText;
-    $('#keystatus').textContent = 'محفوظ على الجهاز ✓';
-  }else{
-    $('#keysummary').textContent = '';
-    $('#keydate').textContent = '';
-    $('#keystatus').textContent = 'مفيش مفتاح محفوظ';
-  }
   $('#model').innerHTML = MODELS.map(m=>`<option value="${m}" ${m===curModel()?'selected':''}>${m}</option>`).join('');
   const srcs = S.laws.map(L=>`${L.name} (${L.no}) — ${L.articles.length} مادة · ${L.status}`).join('<br>');
   $('#aboutsrc').innerHTML = srcs + '<br><span class="small">المصدر: '+S.laws.map(l=>`<a href="${l.url}" target="_blank" rel="noopener">${l.id}</a>`).join(' · ')+'</span>';
   updatePinUI();
 }
+function refreshKeySettings(){
+  const key=apiKey();
+  const editing=S.keyEditing;
+  if(!editing){
+    $('#keyinput').value='';
+    $('#keyinput').type='password';
+    $('#togglekey').style.display='none';
+    $('#togglekey').textContent='إظهار';
+    $('#togglekey').setAttribute('aria-pressed','false');
+  }
+  $('#keysaved').style.display=key && !editing?'block':'none';
+  $('#keyempty').style.display=!key && !editing?'block':'none';
+  $('#keyeditor').style.display=editing?'block':'none';
+  if(key && !editing){
+    $('#keystatus').textContent='محفوظ على الجهاز ✓';
+    const savedAt=localStorage.getItem(LS.keySavedAt);
+    const savedDate=savedAt?new Date(savedAt):null;
+    const dateText=savedDate && Number.isFinite(savedDate.getTime())?new Intl.DateTimeFormat('ar-EG',{dateStyle:'medium'}).format(savedDate):'تاريخ الحفظ غير متاح';
+    $('#keydate').textContent='تاريخ الحفظ: '+dateText;
+  }else if(!key){
+    $('#keydate').textContent='';
+  }
+}
 function setKeyEditing(editing){
-  const hasKey=Boolean(apiKey());
-  $('#keyinput').value = '';
-  $('#keyinput').type = 'password';
-  $('#togglekey').style.display = 'none';
-  $('#togglekey').textContent = 'إظهار';
+  S.keyEditing=Boolean(editing);
+  $('#keyinput').value='';
+  $('#keyinput').type='password';
+  $('#togglekey').style.display='none';
+  $('#togglekey').textContent='إظهار';
   $('#togglekey').setAttribute('aria-pressed','false');
-  $('#keysaved').style.display = hasKey && !editing? 'block':'none';
-  $('#keyeditor').style.display = editing || !hasKey? 'block':'none';
-  $('#cancelkey').style.display = editing && hasKey? 'inline-block':'none';
-  $('#keystatus').textContent = hasKey? 'محفوظ على الجهاز ✓' : 'مفيش مفتاح محفوظ';
+  refreshKeySettings();
   if(editing) $('#keyinput').focus();
 }
 function safeErrorText(error, secret=apiKey()){
@@ -700,14 +718,17 @@ function safeErrorText(error, secret=apiKey()){
   }
   return text;
 }
-$('#savekey').onclick = ()=>{
-  const v = $('#keyinput').value.trim();
+$('#openkeysettings').onclick=()=>go('key-settings');
+$('#keyback').onclick=()=>go('settings');
+$('#addkey').onclick=()=>setKeyEditing(true);
+$('#savekey').onclick=()=>{
+  const v=$('#keyinput').value.trim();
   if(!v){ toast('الصق المفتاح'); return; }
-  localStorage.setItem(LS.key, v);
-  localStorage.setItem(LS.keySavedAt, new Date().toISOString());
-  refreshSettings(); toast('اتحفظ المفتاح على جهازك');
+  localStorage.setItem(LS.key,v);
+  localStorage.setItem(LS.keySavedAt,new Date().toISOString());
+  setKeyEditing(false); toast('اتحفظ المفتاح على جهازك');
 };
-$('#togglekey').onclick = ()=>{
+$('#togglekey').onclick=()=>{
   const input=$('#keyinput');
   if(!input.value) return;
   const visible=input.type==='password';
@@ -715,17 +736,17 @@ $('#togglekey').onclick = ()=>{
   $('#togglekey').textContent=visible?'إخفاء':'إظهار';
   $('#togglekey').setAttribute('aria-pressed',visible?'true':'false');
 };
-$('#keyinput').addEventListener('input', e=>{
+$('#keyinput').addEventListener('input',e=>{
   const hasNewKey=Boolean(e.target.value);
   $('#togglekey').style.display=hasNewKey?'inline-block':'none';
   if(!hasNewKey){ e.target.type='password'; $('#togglekey').textContent='إظهار'; $('#togglekey').setAttribute('aria-pressed','false'); }
 });
-$('#changekey').onclick = ()=>setKeyEditing(true);
-$('#cancelkey').onclick = ()=>setKeyEditing(false);
-$('#clearkey').onclick = ()=>{
+$('#changekey').onclick=()=>setKeyEditing(true);
+$('#cancelkey').onclick=()=>setKeyEditing(false);
+$('#clearkey').onclick=()=>{
   localStorage.removeItem(LS.key);
   localStorage.removeItem(LS.keySavedAt);
-  refreshSettings(); toast('اتحذف المفتاح');
+  setKeyEditing(false); toast('اتحذف المفتاح');
 };
 $('#model').onchange = e=>{ localStorage.setItem(LS.model, e.target.value); toast('اتغير الموديل'); };
 $('#testkey').onclick = async ()=>{
