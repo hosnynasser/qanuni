@@ -825,6 +825,8 @@ function loadThreads(){
   }
   S.chat = currentThread().messages;
   saveThreads();
+  /* المفتاح القديم للمحادثة الواحدة اتلغى بعد الترقية — بنشيله عشان مايتستوردش تاني */
+  try{ localStorage.removeItem(LS.chat); }catch(e){}
 }
 function newThread(){
   const cur = currentThread();
