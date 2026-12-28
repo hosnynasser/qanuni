@@ -64,11 +64,23 @@ main{padding:14px 14px 22px;max-width:720px;margin:0 auto}
   border-radius:var(--r-md);padding:0 12px;height:46px;box-shadow:var(--sh-1);color:#9aa8a1}
 .searchbox input{flex:1;border:0;outline:0;font:inherit;font-size:14.5px;background:transparent;color:var(--ink);min-width:0}
 .searchbox input::placeholder{color:#98a49e}
-.chips{display:flex;gap:7px;overflow-x:auto;padding:12px 0 4px;scrollbar-width:none}
-.chips::-webkit-scrollbar{display:none}
-.chip{white-space:nowrap;border:1px solid var(--line-2);background:var(--card);color:var(--ink-2);
-  border-radius:999px;padding:6px 13px;font:inherit;font-size:12.5px;font-weight:500;cursor:pointer;transition:all .15s}
-.chip.on{background:var(--brand);border-color:var(--brand);color:#fff}
+.catrow{position:relative;padding:12px 0 4px;display:flex}
+.catbtn{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line-2);background:var(--card);
+  color:var(--ink-2);border-radius:999px;padding:7px 14px;font:inherit;font-size:12.5px;font-weight:600;
+  cursor:pointer;box-shadow:var(--sh-1);transition:border-color .15s,background .15s,color .15s}
+.catbtn .i{width:15px;height:15px;stroke-width:2;transform:rotate(-90deg);transition:transform .18s;opacity:.65}
+.catbtn[aria-expanded="true"] .i{transform:rotate(90deg)}
+.catbtn[data-picked="1"]{border-color:var(--brand-500);color:var(--brand-500);background:var(--brand-050)}
+.catlist{position:absolute;top:calc(100% - 2px);right:0;z-index:25;min-width:216px;max-width:min(300px,calc(100vw - 44px));
+  max-height:min(292px,52vh);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;
+  background:var(--card);border:1px solid var(--line-2);border-radius:var(--r-md);padding:6px;
+  box-shadow:0 20px 44px -20px rgba(11,47,35,.5);display:none}
+.catlist.on{display:block}
+.catopt{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;border:0;background:none;
+  border-radius:10px;padding:9px 11px;font:inherit;font-size:13px;color:var(--ink);cursor:pointer;text-align:start}
+.catopt:active{background:#f2efe7}
+.catopt.on{background:var(--brand-050);color:var(--brand-500);font-weight:600}
+.catopt .n{font-size:11px;color:var(--muted);font-weight:500;font-variant-numeric:tabular-nums}
 .res{margin-top:10px;display:flex;flex-direction:column;gap:9px}
 .hit{padding:13px 15px;cursor:pointer}
 .hit:active{background:#faf9f5}
@@ -128,6 +140,7 @@ nav button.on::before{content:'';position:absolute;top:0;left:50%;transform:tran
   color:#fff;display:grid;place-items:center;cursor:pointer;flex:0 0 auto;margin-inline-start:auto}
 .hbtn + .hbtn{margin-inline-start:0}
 .hbtn .i{width:19px;height:19px}
+header.nochat #hdrnew,header.nochat #hdrmenu{display:none}
 
 #chatlog{display:flex;flex-direction:column;gap:16px}
 .turn{display:flex;gap:9px;align-items:flex-start}
@@ -247,7 +260,7 @@ a{color:var(--brand-500)}
 
 <header>
   <img class="logo" src="icon.svg" alt="" aria-hidden="true">
-  <div class="htxt"><h1 id="apptitle">المساعد القانوني</h1><div class="sub">العقوبات · الإجراءات · المدني · الأسرة · المخدرات · الإثبات</div></div>
+  <div class="htxt"><h1 id="apptitle">المساعد القانوني</h1><div class="sub" id="subtitle">مرجع قانوني مصري · ١٠ قوانين</div></div>
   <button class="hbtn" id="hdrnew" type="button" title="محادثة جديدة" aria-label="محادثة جديدة"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg></button>
   <button class="hbtn" id="hdrmenu" type="button" title="المحادثات" aria-label="المحادثات"><svg class="i" aria-hidden="true"><use href="#i-menu"/></svg></button>
 </header>
@@ -258,7 +271,13 @@ a{color:var(--brand-500)}
       <svg class="i sm" aria-hidden="true"><use href="#i-search"/></svg>
       <input id="q" type="search" placeholder="رقم المادة أو كلمة (٢٣٤، سرقة، حبس)" autocomplete="off">
     </div>
-    <div class="chips" id="lawchips"></div>
+    <div class="catrow">
+      <button class="catbtn" id="catbtn" type="button" aria-expanded="false" aria-controls="catlist" aria-haspopup="listbox">
+        <span id="catlabel">الكل</span>
+        <svg class="i" aria-hidden="true"><use href="#i-chevron"/></svg>
+      </button>
+      <div class="catlist" id="catlist" role="listbox" aria-label="التصنيفات"></div>
+    </div>
     <div class="res" id="results"></div>
   </section>
 
@@ -445,18 +464,49 @@ async function loadData(){
                  phraseText:norm(a.text+' '+a.label+' '+(a.crumb||''))});
   }
   S.idx = buildIndex(S.docs);
+  const total = S.laws.reduce((n,l)=>n+l.articles.length,0);
+  const sub = $('#subtitle');
+  if(sub) sub.textContent = `مرجع قانوني مصري · ${arDigits(S.laws.length)} قوانين · ${arDigits(total)} مادة`;
   buildLawChips();
   runSearch();
 }
 function lawById(id){ return S.laws.find(l=>l.id===id); }
 
+function arDigits(n){ return String(n).replace(/\d/g, d=>'٠١٢٣٤٥٦٧٨٩'[d]); }
+function catName(id){
+  if(id==='all') return 'الكل';
+  const L = lawById(id);
+  return L ? (L.short || L.name) : 'الكل';
+}
 function buildLawChips(){
-  const wrap = $('#lawchips');
-  const items = [{id:'all', name:'الكل'}, ...S.laws.map(l=>({id:l.id, name:l.short||l.name}))];
-  wrap.innerHTML = items.map(i=>`<button class="chip ${S.law===i.id?'on':''}" data-law="${i.id}">${i.name}</button>`).join('');
-  wrap.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{
-    S.law=b.dataset.law; localStorage.setItem(LS.law,S.law); buildLawChips(); runSearch();
+  const btn = $('#catbtn'), list = $('#catlist'), label = $('#catlabel');
+  if(!btn || !list || !label) return;
+  if(S.law!=='all' && !lawById(S.law)) S.law='all';
+  label.textContent = catName(S.law);
+  btn.dataset.picked = S.law==='all' ? '0' : '1';
+  const items = [{id:'all', name:'الكل', n:S.docs.length},
+    ...S.laws.map(l=>({id:l.id, name:l.short||l.name, n:l.articles.length}))];
+  list.innerHTML = items.map(i=>`<button type="button" class="catopt ${S.law===i.id?'on':''}" role="option" aria-selected="${S.law===i.id}" data-law="${i.id}"><span>${esc(i.name)}</span><span class="n">${arDigits(i.n)}</span></button>`).join('');
+  list.querySelectorAll('.catopt').forEach(b=>b.onclick=e=>{
+    e.stopPropagation();
+    S.law=b.dataset.law; try{ localStorage.setItem(LS.law,S.law); }catch(_){}
+    closeCats(); buildLawChips(); runSearch();
   });
+}
+function openCats(){
+  const l = $('#catlist'), b = $('#catbtn');
+  if(!l || !b) return;
+  l.classList.add('on'); b.setAttribute('aria-expanded','true');
+}
+function closeCats(){
+  const l = $('#catlist'), b = $('#catbtn');
+  if(!l || !b) return;
+  l.classList.remove('on'); b.setAttribute('aria-expanded','false');
+}
+function toggleCats(){
+  const l = $('#catlist');
+  if(!l) return;
+  if(l.classList.contains('on')) closeCats(); else openCats();
 }
 
 /* ================= search ================= */
@@ -704,7 +754,9 @@ function runSearch(){
   const box = $('#results');
   const laws = S.law==='all' ? S.laws : S.laws.filter(l=>l.id===S.law);
   if(!raw){
-    box.innerHTML = `<div class="empty">اكتب رقم مادة أو كلمة للبحث في ${S.laws.reduce((n,l)=>n+l.articles.length,0)} مادة</div>`;
+    const cnt = laws.reduce((n,l)=>n+l.articles.length,0);
+    const scope = S.law==='all' ? '' : ` من ${esc(catName(S.law))}`;
+    box.innerHTML = `<div class="empty">اكتب رقم مادة أو كلمة للبحث في ${arDigits(cnt)} مادة${scope}</div>`;
     return;
   }
   const qn = numNorm(raw);
@@ -924,6 +976,9 @@ function syncHeader(){
   if(!el) return;
   const onChat = (S.view||'chat')==='chat';
   el.textContent = (onChat && t && t.messages.length) ? clip(t.title, 26) : 'المساعد القانوني';
+  const hd = document.querySelector('header');
+  if(hd) hd.classList.toggle('nochat', !onChat);
+  if(!onChat) closeDrawer();
 }
 
 const NAV_APP='qanuni-history-v1';
@@ -945,6 +1000,7 @@ function renderRoute(state,restoreScroll=false){
     else view='search';
   }
   S.view=view;
+  if(view!=='search') closeCats();
   if(view!=='key-settings'){
     S.keyEditing=false;
     $('#keyinput').value='';
@@ -1011,6 +1067,9 @@ function initNavigation(){
 }
 $$('nav button').forEach(b=>b.onclick=()=>go(b.dataset.v));
 $('#backbtn').onclick=()=>goBack('search');
+$('#catbtn').onclick=e=>{ e.stopPropagation(); toggleCats(); };
+document.addEventListener('click',e=>{ if(!e.target.closest('.catrow')) closeCats(); });
+document.addEventListener('keydown',e=>{ if(e.key==='Escape') closeCats(); });
 $('#hdrnew').onclick=newThread;
 $('#hdrmenu').onclick=openDrawer;
 $('#dnewchat').onclick=newThread;
