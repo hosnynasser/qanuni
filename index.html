@@ -173,11 +173,23 @@ h3.sec{font-size:14px;color:var(--muted);margin:20px 0 8px;font-weight:600}
     <div class="card" style="padding:14px">
       <b>مفتاح Gemini API</b>
       <p class="small" style="margin:4px 0 8px">بيتخزن على جهازك (localStorage) وبس، ومش بيتبعت لأي حد غير Google. اعمله من aistudio.google.com/apikey.</p>
-      <input class="f" id="keyinput" type="password" placeholder="AIza…" dir="ltr" style="text-align:left">
-      <div class="row">
-        <button class="btn small" id="savekey">حفظ</button>
-        <button class="btn small ghost" id="testkey">اختبار الاتصال</button>
-        <button class="btn small ghost" id="clearkey">حذف</button>
+      <div id="keysaved" style="display:none">
+        <div class="small" id="keysummary" dir="ltr" style="text-align:left;font-size:15px;font-weight:700;color:var(--brand)"></div>
+        <div class="small" id="keydate" style="margin-top:2px"></div>
+        <div class="row">
+          <button class="btn small" id="changekey">تغيير المفتاح</button>
+          <button class="btn small ghost" id="clearkey">حذف المفتاح</button>
+          <button class="btn small ghost" id="testkey">اختبار الاتصال</button>
+        </div>
+      </div>
+      <div id="keyeditor">
+        <label class="f" for="keyinput">المفتاح الجديد</label>
+        <input class="f" id="keyinput" type="password" placeholder="AIza…" dir="ltr" style="text-align:left" autocomplete="off" autocapitalize="off" spellcheck="false">
+        <div class="row">
+          <button class="btn small" id="savekey">حفظ</button>
+          <button class="btn small ghost" id="togglekey" type="button" aria-pressed="false" style="display:none">إظهار</button>
+          <button class="btn small ghost" id="cancelkey" type="button" style="display:none">إلغاء</button>
+        </div>
       </div>
       <div class="small" id="keystatus" style="margin-top:8px"></div>
       <label class="f">الموديل</label>
@@ -210,7 +222,7 @@ h3.sec{font-size:14px;color:var(--muted);margin:20px 0 8px;font-weight:600}
 <script>
 /* ================= state ================= */
 const LS = {
-  key:'qanuni.key', model:'qanuni.model', chat:'qanuni.chat', pins:'qanuni.pins', law:'qanuni.law'
+  key:'qanuni.key', keySavedAt:'qanuni.key.saved-at', model:'qanuni.model', chat:'qanuni.chat', pins:'qanuni.pins', law:'qanuni.law'
 };
 const S = {
   data:null, laws:[], law:'all', q:'', cur:null,
@@ -571,7 +583,7 @@ async function sendAsk(){
     pending.text = ans;
     pending.src = picked.map(p=>({law:p.L.id, n:p.a.n, label:p.a.label}));
   }catch(e){
-    pending.text = '⚠️ خطأ: ' + e.message;
+    pending.text = '⚠️ خطأ: ' + safeErrorText(e);
     pending.src = [];
   }
   S.busy=false; $('#sendbtn').disabled=false;
@@ -620,7 +632,7 @@ ${block}
     $('#dact').style.display='flex';
     $('#dstatus').textContent = `تم — استند على ${picked.length} مادة: ` + picked.map(p=>p.a.label).join('، ');
   }catch(e){
-    $('#dout').textContent = '⚠️ خطأ: '+e.message;
+    $('#dout').textContent = '⚠️ خطأ: '+safeErrorText(e);
     $('#dstatus').textContent='';
   }
   btn.disabled=false; btn.textContent='صياغة';
@@ -642,21 +654,79 @@ $('#sharebtn').onclick = async ()=>{
 
 /* ================= settings ================= */
 function refreshSettings(){
-  $('#keyinput').value = apiKey()? '••••••••••••'+apiKey().slice(-4) : '';
-  $('#keyinput').dataset.masked = apiKey()? '1':'';
+  const key = apiKey();
+  $('#keyinput').value = '';
+  $('#keyinput').type = 'password';
+  $('#togglekey').style.display = 'none';
+  $('#togglekey').textContent = 'إظهار';
+  $('#togglekey').setAttribute('aria-pressed','false');
+  $('#keysaved').style.display = key? 'block':'none';
+  $('#keyeditor').style.display = key? 'none':'block';
+  $('#cancelkey').style.display = key? 'inline-block':'none';
+  if(key){
+    $('#keysummary').textContent = '•••••••• ' + key.slice(-4);
+    const savedAt = localStorage.getItem(LS.keySavedAt);
+    const savedDate = savedAt ? new Date(savedAt) : null;
+    const dateText = savedDate && Number.isFinite(savedDate.getTime()) ? new Intl.DateTimeFormat('ar-EG',{dateStyle:'medium'}).format(savedDate) : 'تاريخ الحفظ غير متاح';
+    $('#keydate').textContent = 'تاريخ الحفظ: ' + dateText;
+    $('#keystatus').textContent = 'محفوظ على الجهاز ✓';
+  }else{
+    $('#keysummary').textContent = '';
+    $('#keydate').textContent = '';
+    $('#keystatus').textContent = 'مفيش مفتاح محفوظ';
+  }
   $('#model').innerHTML = MODELS.map(m=>`<option value="${m}" ${m===curModel()?'selected':''}>${m}</option>`).join('');
-  $('#keystatus').textContent = apiKey()? 'محفوظ على الجهاز ✓' : 'مفيش مفتاح محفوظ';
   const srcs = S.laws.map(L=>`${L.name} (${L.no}) — ${L.articles.length} مادة · ${L.status}`).join('<br>');
   $('#aboutsrc').innerHTML = srcs + '<br><span class="small">المصدر: '+S.laws.map(l=>`<a href="${l.url}" target="_blank" rel="noopener">${l.id}</a>`).join(' · ')+'</span>';
   updatePinUI();
 }
+function setKeyEditing(editing){
+  const hasKey=Boolean(apiKey());
+  $('#keyinput').value = '';
+  $('#keyinput').type = 'password';
+  $('#togglekey').style.display = 'none';
+  $('#togglekey').textContent = 'إظهار';
+  $('#togglekey').setAttribute('aria-pressed','false');
+  $('#keysaved').style.display = hasKey && !editing? 'block':'none';
+  $('#keyeditor').style.display = editing || !hasKey? 'block':'none';
+  $('#cancelkey').style.display = editing && hasKey? 'inline-block':'none';
+  $('#keystatus').textContent = hasKey? 'محفوظ على الجهاز ✓' : 'مفيش مفتاح محفوظ';
+  if(editing) $('#keyinput').focus();
+}
+function safeErrorText(error, secret=apiKey()){
+  let text = error && error.message ? error.message : String(error || '');
+  if(secret){
+    for(const form of new Set([secret, encodeURIComponent(secret)])) text = text.split(form).join('[مخفي]');
+  }
+  return text;
+}
 $('#savekey').onclick = ()=>{
   const v = $('#keyinput').value.trim();
-  if(!v || v.startsWith('•')){ toast('الصق المفتاح'); return; }
+  if(!v){ toast('الصق المفتاح'); return; }
   localStorage.setItem(LS.key, v);
+  localStorage.setItem(LS.keySavedAt, new Date().toISOString());
   refreshSettings(); toast('اتحفظ المفتاح على جهازك');
 };
-$('#clearkey').onclick = ()=>{ localStorage.removeItem(LS.key); refreshSettings(); toast('اتحذف المفتاح'); };
+$('#togglekey').onclick = ()=>{
+  const input=$('#keyinput');
+  if(!input.value) return;
+  const visible=input.type==='password';
+  input.type=visible?'text':'password';
+  $('#togglekey').textContent=visible?'إخفاء':'إظهار';
+  $('#togglekey').setAttribute('aria-pressed',visible?'true':'false');
+};
+$('#keyinput').addEventListener('input', e=>{
+  const hasNewKey=Boolean(e.target.value);
+  $('#togglekey').style.display=hasNewKey?'inline-block':'none';
+  if(!hasNewKey){ e.target.type='password'; $('#togglekey').textContent='إظهار'; $('#togglekey').setAttribute('aria-pressed','false'); }
+});
+$('#changekey').onclick = ()=>setKeyEditing(true);
+$('#cancelkey').onclick = ()=>setKeyEditing(false);
+$('#clearkey').onclick = ()=>{
+  localStorage.removeItem(LS.key);
+  localStorage.removeItem(LS.keySavedAt);
+  refreshSettings(); toast('اتحذف المفتاح');
+};
 $('#model').onchange = e=>{ localStorage.setItem(LS.model, e.target.value); toast('اتغير الموديل'); };
 $('#testkey').onclick = async ()=>{
   const st=$('#keystatus'); st.innerHTML='<span class="spin"></span> بختبر…';
@@ -674,7 +744,7 @@ $('#testkey').onclick = async ()=>{
       localStorage.setItem(LS.model, best); $('#model').value = best;
     }
     st.textContent = `المفتاح شغال ✓ — ${names.length} موديل متاح، المختار: ${curModel()}`;
-  }catch(e){ st.textContent = 'فشل: '+e.message; }
+  }catch(e){ st.textContent = 'فشل: '+safeErrorText(e); }
 };
 $('#clearhist').onclick = ()=>{ S.chat=[]; localStorage.removeItem(LS.chat); refreshChat(); toast('اتمسحت المحادثة'); };
 $('#clearpin').onclick = ()=>{ S.pins=[]; localStorage.removeItem(LS.pins); updatePinUI(); toast('اتمسحت المواد المثبتة'); };
