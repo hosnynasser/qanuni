@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <meta name="theme-color" content="#0f3d2e">
+<script>try{var t=localStorage.getItem('qanuni.theme')||'auto';var d=t==='dark'||(t==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.dataset.theme=d?'dark':'light';}catch(e){}</script>
 <title>المساعد القانوني</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -237,6 +238,147 @@ h3.sec{font-size:12px;color:var(--muted);margin:22px 2px 9px;font-weight:600;let
 .toast.on{opacity:.96}
 a{color:var(--brand-500)}
 </style>
+<style>
+/* ================= skin v2: Amiri + light/dark ================= */
+@font-face{font-family:'Amiri';font-style:normal;font-weight:400;font-display:swap;src:url('fonts/amiri-400-arabic.woff2') format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+0870-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC;}
+@font-face{font-family:'Amiri';font-style:normal;font-weight:400;font-display:swap;src:url('fonts/amiri-400-latin.woff2') format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;}
+@font-face{font-family:'Amiri';font-style:normal;font-weight:700;font-display:swap;src:url('fonts/amiri-700-arabic.woff2') format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+0870-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC;}
+@font-face{font-family:'Amiri';font-style:normal;font-weight:700;font-display:swap;src:url('fonts/amiri-700-latin.woff2') format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;}
+
+:root{
+  --bg:#f3f5f3; --card:#fff; --ink:#17211d; --ink-2:#33403a; --muted:#5d6b65;
+  --line:#dde3df; --line-2:#c9d3cd;
+  --brand:#0f3d2e; --brand-700:#0a2c21; --brand-500:#0f5a41; --brand-100:#e4ede7; --brand-050:#eef4f0;
+  --gold:#b8913f; --gold-100:#f6efdf;
+  --danger:#9e2b2f; --danger-100:#f8e6e6;
+  --on:#fff;
+  --sh-1:0 1px 2px rgba(15,61,46,.06);
+  --sh-2:0 2px 4px rgba(15,61,46,.05),0 14px 30px -16px rgba(15,61,46,.22);
+  --font-ui:'IBM Plex Sans Arabic',system-ui,-apple-system,'Segoe UI',Tahoma,sans-serif;
+  --font-head:'Amiri','Traditional Arabic',serif;
+  --font-read:'Amiri','Traditional Arabic',serif;
+  --navh:64px;
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#0c1411; --card:#15201c; --ink:#e8eeeb; --ink-2:#c2d1ca; --muted:#9bada5;
+  --line:#273630; --line-2:#33453d;
+  --brand:#12382b; --brand-700:#0c2a20; --brand-500:#7fd1ae; --brand-100:#1b2f27; --brand-050:#172621;
+  --gold:#d4b266; --gold-100:#2b2414;
+  --danger:#d0676b; --danger-100:#33201f;
+  --on:#fff;
+  --sh-1:0 1px 2px rgba(0,0,0,.45);
+  --sh-2:0 2px 4px rgba(0,0,0,.4),0 14px 30px -16px rgba(0,0,0,.65);
+}
+:root:not([data-theme="dark"]){color-scheme:light}
+::selection{background:var(--brand-100);color:var(--brand-500)}
+
+/* ---------- header ---------- */
+header{background:var(--brand);border-radius:0 0 24px 24px;overflow:hidden;
+  padding:calc(13px + env(safe-area-inset-top)) 18px 14px;gap:12px;color:var(--on);
+  box-shadow:0 14px 26px -22px rgba(0,0,0,.75)}
+header .logo{display:none}
+header .seal{width:44px;height:44px;border-radius:50%;border:1.5px solid var(--gold);display:grid;place-items:center;
+  flex:0 0 auto;color:var(--gold);background:rgba(255,255,255,.05)}
+header .seal svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
+header h1{font-family:var(--font-head);font-size:26px;font-weight:700;line-height:1.32;letter-spacing:0;
+  margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header h1.convo{font-size:18px;line-height:1.5;font-weight:700}
+header .sash{display:flex;width:64px;height:4px;border-radius:99px;overflow:hidden;margin-top:5px}
+header .sash i{flex:1}
+header .sash i:first-child{background:var(--danger)}
+header .sash i:last-child{background:var(--gold)}
+.hbtn{width:36px;height:36px;border-radius:50%;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.1);color:var(--on)}
+
+/* ---------- nav ---------- */
+nav{background:var(--card);border-top:1px solid var(--line);-webkit-backdrop-filter:none;backdrop-filter:none;
+  padding:5px 6px calc(5px + env(safe-area-inset-bottom))}
+nav button{font-size:11.5px;gap:2px;padding:3px 0 5px;color:var(--muted)}
+nav button .i{width:22px;height:22px;padding:6px;box-sizing:content-box;border-radius:99px;
+  transition:background .15s,color .15s;stroke-width:1.7}
+nav button.on{color:var(--ink);font-weight:700}
+nav button.on::before{display:none}
+nav button.on .i{background:var(--brand);color:var(--on)}
+
+/* ---------- cards / article ---------- */
+#articlecard,.hit{position:relative;overflow:hidden;border-radius:6px 16px 16px 6px;box-shadow:none}
+#articlecard::before,.hit::before{content:'';position:absolute;top:0;left:0;width:15px;height:23px;background:var(--danger);
+  clip-path:polygon(0 0,100% 0,100% 100%,50% 70%,0 100%)}
+.hit{padding:13px 15px 13px 20px}
+.hit:active{background:var(--brand-050)}
+.hit .num{font-family:var(--font-head);font-size:18px;font-weight:700;color:var(--brand-500);margin-top:4px}
+.hit .txt{color:var(--ink-2)}
+.article-head h2{font-family:var(--font-head);font-size:20px;font-weight:700;color:var(--brand-500);letter-spacing:0}
+.article-body{font-family:var(--font-read);font-size:18px;line-height:2.1}
+.note{background:var(--gold-100);border:1px solid var(--line);color:var(--ink-2)}
+mark{background:#fdf0b8;color:inherit;border-radius:3px}
+:root[data-theme="dark"] mark{background:#413715;color:var(--ink)}
+
+/* ---------- buttons / chips ---------- */
+.btn{background:var(--brand);color:var(--on)}
+.btn.ghost{background:var(--card);border:1px solid var(--line-2);color:var(--brand-500);box-shadow:none}
+.btn:active{background:var(--brand-700)}
+.srcbtn{background:var(--brand-050);border:1px solid var(--line);color:var(--brand-500)}
+.badge.b2{background:var(--gold-100);color:var(--gold)}
+.badge.b3{background:var(--danger-100);color:var(--danger)}
+.tabbtn{background:var(--brand-050);border:1px solid var(--line);padding:4px;gap:4px;border-radius:12px}
+.tabbtn button{color:var(--muted)}
+.tabbtn button.on{background:var(--card);color:var(--ink);font-weight:700;box-shadow:var(--sh-1)}
+
+/* ---------- forms / search ---------- */
+input.f,textarea.f,select.f{background:var(--card);border:1px solid var(--line-2)}
+.searchbox{background:var(--card);border:1px solid var(--line)}
+.catbtn{background:var(--card);border:1px solid var(--line-2);color:var(--ink-2)}
+.catlist{background:var(--card);border:1px solid var(--line);box-shadow:0 20px 44px -22px rgba(0,0,0,.45)}
+.catopt{color:var(--ink)}
+.catopt:active{background:var(--brand-050)}
+.micbtn{background:var(--card);border:1px solid var(--line-2);color:var(--brand-500)}
+.micbtn.rec{background:var(--danger-100);border-color:var(--danger);color:var(--danger)}
+
+/* ---------- chat ---------- */
+.turn.u .bubble{background:var(--brand);color:var(--on);border-radius:18px 18px 6px 18px}
+.mark{background:var(--brand);color:var(--gold)}
+.turn.a .body{color:var(--ink)}
+.rbtn{border:1px solid var(--line);color:var(--muted)}
+.rbtn:active{background:var(--brand-050);color:var(--brand-500)}
+.composer{background:linear-gradient(180deg,rgba(0,0,0,0),var(--bg) 42%)}
+.cbox{background:var(--card);border:1px solid var(--line-2);border-radius:99px;padding:6px;box-shadow:var(--sh-2)}
+.cbtn.mic{background:var(--brand-050);color:var(--brand-500)}
+.cbtn.mic.rec{background:var(--danger-100);color:var(--danger)}
+.cbtn.send{background:var(--brand);color:var(--on)}
+
+/* ---------- drawer ---------- */
+.drawer{background:var(--card);border-left:1px solid var(--line)}
+.dtitle{color:var(--brand-500)}
+.dclose{background:var(--card);border:1px solid var(--line);color:var(--muted)}
+.dnew{background:var(--brand);border:1px solid var(--brand);color:var(--on)}
+.drow.cur{background:var(--brand-050)}
+.dopen{color:var(--ink)}
+.ddel{color:var(--muted)}
+.scrim{background:rgba(8,20,16,.45)}
+:root[data-theme="dark"] .scrim{background:rgba(0,0,0,.62)}
+
+/* ---------- settings ---------- */
+.settings-entry{background:var(--card);border:1px solid var(--line);box-shadow:none}
+.settings-entry:active{background:var(--brand-050)}
+.settings-entry .icon{background:var(--brand-100);color:var(--brand-500)}
+.settings-entry .arrow{color:var(--muted)}
+.set-acc>summary{list-style:none;cursor:pointer}
+.set-acc>summary::-webkit-details-marker{display:none}
+.set-acc>summary .arrow .i{transition:transform .18s}
+.set-acc[open]>summary .arrow .i{transform:rotate(-90deg)}
+.set-acc .hint{font-size:12px;color:var(--muted);font-weight:500;margin-inline-end:2px}
+.accbody{padding:10px 2px 2px}
+#themeseg{margin:0}
+#themeseg button{padding:9px 8px;font-size:13px}
+
+/* ---------- misc ---------- */
+.spin{border:2px solid var(--line-2);border-top-color:var(--brand-500)}
+.toast{background:var(--ink);color:var(--bg)}
+.out b{color:var(--brand-500)}
+a{color:var(--brand-500)}
+.empty{color:var(--muted)}
+</style>
 </head>
 <body>
 
@@ -257,11 +399,16 @@ a{color:var(--brand-500)}
   <symbol id="i-history" viewBox="0 0 24 24"><path d="M3.6 11.2a8.5 8.5 0 1 1 2.2 6"/><path d="M3.2 5.6v5.6h5.6"/><path d="M12 8.2v4.2l3 1.8"/></symbol>
   <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4.5 6.8h15"/><path d="M9.2 6.8V4.9c0-.8.6-1.4 1.4-1.4h2.8c.8 0 1.4.6 1.4 1.4v1.9"/><path d="M6.6 6.8l.9 12.1c.1.9.8 1.6 1.7 1.6h5.6c.9 0 1.6-.7 1.7-1.6l.9-12.1"/><path d="M10.4 10.6v6M13.6 10.6v6"/></symbol>
   <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.7"/><path d="M12 11v5.6"/><path d="M12 7.6h.01"/></symbol>
+  <symbol id="i-scales" viewBox="0 0 24 24"><path d="M12 3.6v15.8"/><path d="M8 19.4h8"/><path d="M4.6 7.2h14.8"/><path d="M4.6 7.2v1.7"/><path d="M1.9 9.4h5.4"/><path d="M1.9 9.4a2.7 2.7 0 0 0 5.4 0"/><path d="M19.4 7.2v1.7"/><path d="M16.7 9.4h5.4"/><path d="M16.7 9.4a2.7 2.7 0 0 0 5.4 0"/></symbol>
+  <symbol id="i-theme" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.4"/><path d="M12 3.6v16.8"/><path d="M12 3.6a8.4 8.4 0 0 1 0 16.8"/></symbol>
 </svg>
 
 <header>
-  <img class="logo" src="icon.svg" alt="" aria-hidden="true">
-  <div class="htxt"><h1 id="apptitle">المساعد القانوني</h1><div class="sub" id="subtitle">مرجع قانوني مصري · ١٠ قوانين</div></div>
+  <div class="seal" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#i-scales"/></svg></div>
+  <div class="htxt">
+    <h1 id="apptitle">المساعد القانوني</h1>
+    <div class="sash" aria-hidden="true"><i></i><i></i></div>
+  </div>
   <button class="hbtn" id="hdrnew" type="button" title="محادثة جديدة" aria-label="محادثة جديدة"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg></button>
   <button class="hbtn" id="hdrmenu" type="button" title="المحادثات" aria-label="المحادثات"><svg class="i" aria-hidden="true"><use href="#i-menu"/></svg></button>
 </header>
@@ -341,6 +488,21 @@ a{color:var(--brand-500)}
   <!-- ========== SETTINGS ========== -->
   <section class="view" id="v-settings">
     <div class="settings-list">
+      <details class="set-acc" id="themeacc">
+        <summary class="card settings-entry">
+          <span class="icon" aria-hidden="true"><svg class="i"><use href="#i-theme"/></svg></span>
+          <span class="label">المظهر</span>
+          <span class="hint" id="themehint">تلقائي</span>
+          <span class="arrow" aria-hidden="true"><svg class="i"><use href="#i-chevron"/></svg></span>
+        </summary>
+        <div class="accbody">
+          <div class="tabbtn" id="themeseg" role="group" aria-label="المظهر">
+            <button type="button" data-theme-opt="auto" class="on">تلقائي</button>
+            <button type="button" data-theme-opt="light">فاتح</button>
+            <button type="button" data-theme-opt="dark">داكن</button>
+          </div>
+        </div>
+      </details>
       <button class="card settings-entry" id="openkeysettings" type="button"><span class="icon" aria-hidden="true"><svg class="i"><use href="#i-key"/></svg></span><span class="label">إعدادات المفتاح</span><span class="arrow" aria-hidden="true"><svg class="i"><use href="#i-chevron"/></svg></span></button>
       <button class="card settings-entry" id="opendata" type="button"><span class="icon" aria-hidden="true"><svg class="i"><use href="#i-data"/></svg></span><span class="label">بياناتي</span><span class="arrow" aria-hidden="true"><svg class="i"><use href="#i-chevron"/></svg></span></button>
       <button class="card settings-entry" id="openabout" type="button"><span class="icon" aria-hidden="true"><svg class="i"><use href="#i-info"/></svg></span><span class="label">عن التطبيق</span><span class="arrow" aria-hidden="true"><svg class="i"><use href="#i-chevron"/></svg></span></button>
@@ -992,7 +1154,9 @@ function syncHeader(){
   const el = $('#apptitle');
   if(!el) return;
   const onChat = (S.view||'chat')==='chat';
-  el.textContent = (onChat && t && t.messages.length) ? clip(t.title, 26) : 'المساعد القانوني';
+  const showing = !!(onChat && t && t.messages.length);
+  el.textContent = showing ? clip(t.title, 26) : 'المساعد القانوني';
+  el.classList.toggle('convo', showing);
   const hd = document.querySelector('header');
   if(hd) hd.classList.toggle('nochat', !onChat);
   if(!onChat) closeDrawer();
@@ -1093,6 +1257,34 @@ $('#dnewchat').onclick=newThread;
 $('#dclose').onclick=closeDrawer;
 $('#scrim').onclick=closeDrawer;
 $('#q').addEventListener('input', ()=>{ clearTimeout(window._qt); window._qt=setTimeout(runSearch,140); });
+
+/* ================= theme ================= */
+const THEME_KEY='qanuni.theme';
+function themePref(){ try{ return localStorage.getItem(THEME_KEY)||'auto'; }catch(_){ return 'auto'; } }
+function applyTheme(p){
+  const dark = p==='dark' || (p==='auto' && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches);
+  document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+  const m = document.querySelector('meta[name="theme-color"]');
+  if(m) m.setAttribute('content', dark ? '#12382b' : '#0f3d2e');
+  const hint = $('#themehint');
+  if(hint) hint.textContent = p==='auto' ? 'تلقائي' : (p==='dark' ? 'داكن' : 'فاتح');
+  $$('#themeseg button').forEach(b=>{
+    const on = b.dataset.themeOpt===p;
+    b.classList.toggle('on', on);
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+  });
+}
+function setTheme(p){
+  try{ localStorage.setItem(THEME_KEY,p); }catch(_){}
+  applyTheme(p);
+}
+$$('#themeseg button').forEach(b=>b.onclick=()=>setTheme(b.dataset.themeOpt));
+applyTheme(themePref());
+if(window.matchMedia){
+  const mq = matchMedia('(prefers-color-scheme: dark)');
+  const onChange = ()=>{ if(themePref()==='auto') applyTheme('auto'); };
+  if(mq.addEventListener) mq.addEventListener('change', onChange); else if(mq.addListener) mq.addListener(onChange);
+}
 
 /* ================= retrieval ================= */
 function retrieve(query, k=8){

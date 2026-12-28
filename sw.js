@@ -1,7 +1,9 @@
-const CACHE = 'qanuni-v7';
+const CACHE = 'qanuni-v8';
 const SHELL = ['./','./index.html','./manifest.webmanifest','./icon.svg','./icon-192.png','./icon-512.png','./data/laws.json',
   './fonts/plex-400-arabic.woff2','./fonts/plex-500-arabic.woff2','./fonts/plex-600-arabic.woff2','./fonts/plex-700-arabic.woff2',
-  './fonts/naskh-400-arabic.woff2'];
+  './fonts/naskh-400-arabic.woff2',
+  './fonts/amiri-400-arabic.woff2','./fonts/amiri-400-latin.woff2',
+  './fonts/amiri-700-arabic.woff2','./fonts/amiri-700-latin.woff2'];
 self.addEventListener('install', e=>{
   e.waitUntil(caches.open(CACHE).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting()));
 });
