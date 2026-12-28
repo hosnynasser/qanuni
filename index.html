@@ -786,7 +786,7 @@ function runSearch(){
     box.innerHTML = `<div class="empty">مفيش نتائج لـ «${esc(raw)}»${inCat}. جرّب كلمة تانية أو رقم المادة.</div>`;
     if(S.law!=='all'){
       const all = document.createElement('button');
-      all.type='button'; all.className='btn ghost small'; all.style.marginTop='10px';
+      all.type='button'; all.className='btn ghost small'; all.style.display='block'; all.style.margin='10px auto 0';
       all.textContent='ابحث في كل القوانين';
       all.onclick=()=>{
         S.law='all'; try{ localStorage.setItem(LS.law,'all'); }catch(_){}
