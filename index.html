@@ -778,7 +778,21 @@ function runSearch(){
     const filter = S.law==='all' ? null : new Set([S.law]);
     hits = rankSearch(S.idx, S.docs, raw, 60, filter).map(d=>({L:d.L, a:d.a}));
   }
-  if(!hits.length){ box.innerHTML = `<div class="empty">مفيش نتائج لـ «${esc(raw)}». جرّب كلمة تانية أو رقم المادة.</div>`; return; }
+  if(!hits.length){
+    const inCat = S.law==='all' ? '' : ` في «${esc(catName(S.law))}»`;
+    box.innerHTML = `<div class="empty">مفيش نتائج لـ «${esc(raw)}»${inCat}. جرّب كلمة تانية أو رقم المادة.</div>`;
+    if(S.law!=='all'){
+      const all = document.createElement('button');
+      all.type='button'; all.className='btn ghost small'; all.style.marginTop='10px';
+      all.textContent='ابحث في كل القوانين';
+      all.onclick=()=>{
+        S.law='all'; try{ localStorage.setItem(LS.law,'all'); }catch(_){}
+        buildLawChips(); runSearch();
+      };
+      box.querySelector('.empty').appendChild(all);
+    }
+    return;
+  }
   let hint = '';
   if(!isNum){
     const qt = queryTerms(raw);
