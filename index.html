@@ -12,117 +12,198 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="المساعد القانوني">
 <style>
+@font-face{font-family:'IBM Plex Sans Arabic';font-style:normal;font-weight:400;font-display:swap;src:url('fonts/plex-400-arabic.woff2') format('woff2');unicode-range:U+0600-06FF, U+0750-077F, U+0870-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC, U+102E0-102FB, U+10E60-10E7E, U+10EC2-10EC7, U+10EC9-10EEE, U+10EF0-10EFF, U+1EE00-1EE03, U+1EE05-1EE1F, U+1EE21-1EE22, U+1EE24, U+1EE27, U+1EE29-1EE32, U+1EE34-1EE37, U+1EE39, U+1EE3B, U+1EE42, U+1EE47, U+1EE49, U+1EE4B, U+1EE4D-1EE4F, U+1EE51-1EE52, U+1EE54, U+1EE57, U+1EE59, U+1EE5B, U+1EE5D, U+1EE5F, U+1EE61-1EE62, U+1EE64, U+1EE67-1EE6A, U+1EE6C-1EE72, U+1EE74-1EE77, U+1EE79-1EE7C, U+1EE7E, U+1EE80-1EE89, U+1EE8B-1EE9B, U+1EEA1-1EEA3, U+1EEA5-1EEA9, U+1EEAB-1EEBB, U+1EEF0-1EEF1;}
+@font-face{font-family:'IBM Plex Sans Arabic';font-style:normal;font-weight:400;font-display:swap;src:url('fonts/plex-400-latin.woff2') format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;}
+@font-face{font-family:'IBM Plex Sans Arabic';font-style:normal;font-weight:500;font-display:swap;src:url('fonts/plex-500-arabic.woff2') format('woff2');unicode-range:U+0600-06FF, U+0750-077F, U+0870-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC, U+102E0-102FB, U+10E60-10E7E, U+10EC2-10EC7, U+10EC9-10EEE, U+10EF0-10EFF, U+1EE00-1EE03, U+1EE05-1EE1F, U+1EE21-1EE22, U+1EE24, U+1EE27, U+1EE29-1EE32, U+1EE34-1EE37, U+1EE39, U+1EE3B, U+1EE42, U+1EE47, U+1EE49, U+1EE4B, U+1EE4D-1EE4F, U+1EE51-1EE52, U+1EE54, U+1EE57, U+1EE59, U+1EE5B, U+1EE5D, U+1EE5F, U+1EE61-1EE62, U+1EE64, U+1EE67-1EE6A, U+1EE6C-1EE72, U+1EE74-1EE77, U+1EE79-1EE7C, U+1EE7E, U+1EE80-1EE89, U+1EE8B-1EE9B, U+1EEA1-1EEA3, U+1EEA5-1EEA9, U+1EEAB-1EEBB, U+1EEF0-1EEF1;}
+@font-face{font-family:'IBM Plex Sans Arabic';font-style:normal;font-weight:500;font-display:swap;src:url('fonts/plex-500-latin.woff2') format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;}
+@font-face{font-family:'IBM Plex Sans Arabic';font-style:normal;font-weight:600;font-display:swap;src:url('fonts/plex-600-arabic.woff2') format('woff2');unicode-range:U+0600-06FF, U+0750-077F, U+0870-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC, U+102E0-102FB, U+10E60-10E7E, U+10EC2-10EC7, U+10EC9-10EEE, U+10EF0-10EFF, U+1EE00-1EE03, U+1EE05-1EE1F, U+1EE21-1EE22, U+1EE24, U+1EE27, U+1EE29-1EE32, U+1EE34-1EE37, U+1EE39, U+1EE3B, U+1EE42, U+1EE47, U+1EE49, U+1EE4B, U+1EE4D-1EE4F, U+1EE51-1EE52, U+1EE54, U+1EE57, U+1EE59, U+1EE5B, U+1EE5D, U+1EE5F, U+1EE61-1EE62, U+1EE64, U+1EE67-1EE6A, U+1EE6C-1EE72, U+1EE74-1EE77, U+1EE79-1EE7C, U+1EE7E, U+1EE80-1EE89, U+1EE8B-1EE9B, U+1EEA1-1EEA3, U+1EEA5-1EEA9, U+1EEAB-1EEBB, U+1EEF0-1EEF1;}
+@font-face{font-family:'IBM Plex Sans Arabic';font-style:normal;font-weight:600;font-display:swap;src:url('fonts/plex-600-latin.woff2') format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;}
+@font-face{font-family:'IBM Plex Sans Arabic';font-style:normal;font-weight:700;font-display:swap;src:url('fonts/plex-700-arabic.woff2') format('woff2');unicode-range:U+0600-06FF, U+0750-077F, U+0870-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC, U+102E0-102FB, U+10E60-10E7E, U+10EC2-10EC7, U+10EC9-10EEE, U+10EF0-10EFF, U+1EE00-1EE03, U+1EE05-1EE1F, U+1EE21-1EE22, U+1EE24, U+1EE27, U+1EE29-1EE32, U+1EE34-1EE37, U+1EE39, U+1EE3B, U+1EE42, U+1EE47, U+1EE49, U+1EE4B, U+1EE4D-1EE4F, U+1EE51-1EE52, U+1EE54, U+1EE57, U+1EE59, U+1EE5B, U+1EE5D, U+1EE5F, U+1EE61-1EE62, U+1EE64, U+1EE67-1EE6A, U+1EE6C-1EE72, U+1EE74-1EE77, U+1EE79-1EE7C, U+1EE7E, U+1EE80-1EE89, U+1EE8B-1EE9B, U+1EEA1-1EEA3, U+1EEA5-1EEA9, U+1EEAB-1EEBB, U+1EEF0-1EEF1;}
+@font-face{font-family:'IBM Plex Sans Arabic';font-style:normal;font-weight:700;font-display:swap;src:url('fonts/plex-700-latin.woff2') format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;}
+@font-face{font-family:'Noto Naskh Arabic';font-style:normal;font-weight:400;font-display:swap;src:url('fonts/naskh-400-arabic.woff2') format('woff2');unicode-range:U+0600-06FF, U+0750-077F, U+0870-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC, U+102E0-102FB, U+10E60-10E7E, U+10EC2-10EC7, U+10EC9-10EEE, U+10EF0-10EFF, U+1EE00-1EE03, U+1EE05-1EE1F, U+1EE21-1EE22, U+1EE24, U+1EE27, U+1EE29-1EE32, U+1EE34-1EE37, U+1EE39, U+1EE3B, U+1EE42, U+1EE47, U+1EE49, U+1EE4B, U+1EE4D-1EE4F, U+1EE51-1EE52, U+1EE54, U+1EE57, U+1EE59, U+1EE5B, U+1EE5D, U+1EE5F, U+1EE61-1EE62, U+1EE64, U+1EE67-1EE6A, U+1EE6C-1EE72, U+1EE74-1EE77, U+1EE79-1EE7C, U+1EE7E, U+1EE80-1EE89, U+1EE8B-1EE9B, U+1EEA1-1EEA3, U+1EEA5-1EEA9, U+1EEAB-1EEBB, U+1EEF0-1EEF1;}
+@font-face{font-family:'Noto Naskh Arabic';font-style:normal;font-weight:400;font-display:swap;src:url('fonts/naskh-400-latin.woff2') format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;}
 :root{
-  --bg:#f6f5f1; --card:#fff; --ink:#182420; --muted:#6b7a74; --line:#e3e0d7;
-  --brand:#0f3d2e; --brand-2:#1c6b52; --gold:#b8862b; --warn:#8a4b00; --warnbg:#fff5e6;
-  --radius:16px; --shadow:0 1px 2px rgba(16,40,32,.06),0 8px 24px rgba(16,40,32,.06);
+  --bg:#f7f6f2; --card:#fff; --ink:#14201c; --ink-2:#3a4a44; --muted:#6d7b74;
+  --line:#e5e1d7; --line-2:#d8d3c6;
+  --brand:#0f3d2e; --brand-700:#0b2f23; --brand-500:#1c6b52; --brand-100:#e9f0eb; --brand-050:#f2f7f3;
+  --gold:#a97c22; --gold-100:#f7efe0;
+  --danger:#a33333; --danger-100:#fdeeee; --warn:#8a4b00; --warnbg:#fff6e8;
+  --r-lg:16px; --r-md:12px; --r-sm:10px;
+  --sh-1:0 1px 2px rgba(15,61,46,.05),0 1px 3px rgba(15,61,46,.04);
+  --sh-2:0 2px 4px rgba(15,61,46,.05),0 14px 30px -16px rgba(15,61,46,.22);
+  --font-ui:'IBM Plex Sans Arabic',system-ui,-apple-system,'Segoe UI',Tahoma,sans-serif;
+  --font-read:'Noto Naskh Arabic','Traditional Arabic',serif;
+  --navh:64px;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);
-  font-family:"Noto Naskh Arabic","Segoe UI",Tahoma,system-ui,sans-serif;font-size:16px;line-height:1.7}
-body{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
-header{position:sticky;top:0;z-index:20;background:var(--brand);color:#fff;
-  padding:calc(10px + env(safe-area-inset-top)) 16px 10px;display:flex;align-items:center;gap:10px}
-header .logo{width:42px;height:42px;flex:0 0 auto;object-fit:contain;border-radius:10px}
-header h1{font-size:17px;margin:0;font-weight:700;letter-spacing:.2px}
-header .sub{font-size:11px;opacity:.75;margin-top:-2px}
-main{padding:14px 14px 20px;max-width:720px;margin:0 auto}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font-family:var(--font-ui);
+  font-size:15px;line-height:1.7;-webkit-font-smoothing:antialiased}
+body{padding-bottom:calc(var(--navh) + env(safe-area-inset-bottom))}
+::selection{background:#cfe3d6;color:var(--brand-700)}
+:focus-visible{outline:2px solid var(--brand-500);outline-offset:2px}
+.i{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;display:block;flex:0 0 auto}
+.i.sm{width:18px;height:18px}
+
+/* ---------- header ---------- */
+header{position:sticky;top:0;z-index:20;background:linear-gradient(180deg,#10402f,#0c3325);color:#fff;
+  padding:calc(9px + env(safe-area-inset-top)) 16px 9px;display:flex;align-items:center;gap:11px;
+  box-shadow:inset 0 -1px 0 rgba(255,255,255,.08),0 8px 20px -16px rgba(11,47,35,.9)}
+header .logo{width:38px;height:38px;flex:0 0 auto;object-fit:contain;border-radius:11px;
+  background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.14);padding:3px}
+header .htxt{min-width:0;flex:1}
+header h1{font-size:16.5px;margin:0;font-weight:600;line-height:1.4}
+header .sub{font-size:10.5px;font-weight:400;opacity:.62;margin-top:1px;letter-spacing:.15px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+main{padding:14px 14px 22px;max-width:720px;margin:0 auto}
 .view{display:none}.view.on{display:block}
-.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
-.searchbox{display:flex;gap:8px;align-items:center;background:var(--card);border:1px solid var(--line);
-  border-radius:14px;padding:10px 12px;box-shadow:var(--shadow)}
-.searchbox input{flex:1;border:0;outline:0;font:inherit;background:transparent;color:var(--ink);min-width:0}
-.chips{display:flex;gap:8px;overflow-x:auto;padding:12px 0 4px;scrollbar-width:none}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg);box-shadow:var(--sh-1)}
+
+/* ---------- search ---------- */
+.searchbox{display:flex;gap:9px;align-items:center;background:var(--card);border:1px solid var(--line);
+  border-radius:var(--r-md);padding:0 12px;height:46px;box-shadow:var(--sh-1);color:#9aa8a1}
+.searchbox input{flex:1;border:0;outline:0;font:inherit;font-size:14.5px;background:transparent;color:var(--ink);min-width:0}
+.searchbox input::placeholder{color:#98a49e}
+.chips{display:flex;gap:7px;overflow-x:auto;padding:12px 0 4px;scrollbar-width:none}
 .chips::-webkit-scrollbar{display:none}
-.chip{white-space:nowrap;border:1px solid var(--line);background:var(--card);color:var(--muted);
-  border-radius:999px;padding:6px 13px;font-size:13px;cursor:pointer}
+.chip{white-space:nowrap;border:1px solid var(--line-2);background:var(--card);color:var(--ink-2);
+  border-radius:999px;padding:6px 13px;font:inherit;font-size:12.5px;font-weight:500;cursor:pointer;transition:all .15s}
 .chip.on{background:var(--brand);border-color:var(--brand);color:#fff}
-.res{margin-top:10px;display:flex;flex-direction:column;gap:10px}
-.hit{padding:12px 14px;cursor:pointer}
-.hit .top{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted);flex-wrap:wrap}
-.badge{background:#eef4f0;color:var(--brand-2);border-radius:999px;padding:2px 9px;font-size:11px;font-weight:600}
-.badge.b2{background:#f7efe0;color:var(--gold)}
-.badge.b3{background:#fdeeee;color:#a33}
-.hit .num{font-weight:700;font-size:15px;color:var(--brand);margin-top:4px}
-.hit .txt{font-size:14px;color:#3a4a44;margin-top:2px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
-.hit .crumb{font-size:11px;color:var(--muted);margin-top:4px}
-mark{background:#fff0b3;color:inherit;border-radius:3px;padding:0 1px}
-.empty{color:var(--muted);text-align:center;padding:26px 10px;font-size:14px}
-nav{position:fixed;bottom:0;left:0;right:0;z-index:30;background:rgba(255,255,255,.96);
-  backdrop-filter:blur(10px);border-top:1px solid var(--line);display:flex;direction:rtl;
-  padding-bottom:env(safe-area-inset-bottom)}
-nav button{flex:1;background:none;border:0;padding:8px 0 9px;color:var(--muted);font:inherit;font-size:11px;
-  direction:rtl;
-  display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer}
-nav button .ic{font-size:19px;line-height:1}
-nav button.on{color:var(--brand);font-weight:700}
-.article-head{padding:14px}
-.article-head h2{margin:0;font-size:20px;color:var(--brand)}
-.article-head .meta{font-size:12px;color:var(--muted);margin-top:4px}
-.article-body{padding:0 16px 16px;font-size:17px;line-height:2;white-space:pre-wrap}
-.note{margin:0 16px 14px;background:#f7f4ec;border:1px dashed #ddd3bd;border-radius:10px;padding:8px 10px;font-size:12px;color:#7a6a45}
+.res{margin-top:10px;display:flex;flex-direction:column;gap:9px}
+.hit{padding:13px 15px;cursor:pointer}
+.hit:active{background:#faf9f5}
+.hit .top{display:flex;align-items:center;gap:8px;font-size:11.5px;color:var(--muted);flex-wrap:wrap}
+.badge{background:var(--brand-100);color:var(--brand-500);border-radius:6px;padding:2px 8px;font-size:10.5px;font-weight:600;letter-spacing:.1px}
+.badge.b2{background:var(--gold-100);color:var(--gold)}
+.badge.b3{background:#f6eaea;color:#8d3b3b}
+.hit .num{font-weight:600;font-size:15px;color:var(--brand);margin-top:6px}
+.hit .txt{font-size:13.5px;color:var(--ink-2);margin-top:3px;line-height:1.85;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.hit .crumb{font-size:11px;color:var(--muted);margin-top:5px}
+mark{background:#fdf0b8;color:inherit;border-radius:3px;padding:0 1px}
+.empty{color:var(--muted);text-align:center;padding:30px 16px;font-size:13.5px;line-height:2}
+
+/* ---------- bottom nav ---------- */
+nav{position:fixed;bottom:0;left:0;right:0;z-index:30;background:rgba(255,255,255,.95);
+  -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-top:1px solid var(--line);
+  display:flex;direction:rtl;padding-bottom:env(safe-area-inset-bottom)}
+nav button{position:relative;flex:1;background:none;border:0;padding:9px 0 8px;color:var(--muted);
+  font:inherit;font-size:10.5px;font-weight:500;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;
+  transition:color .15s}
+nav button .i{width:23px;height:23px;stroke-width:1.6}
+nav button.on{color:var(--brand);font-weight:600}
+nav button.on::before{content:'';position:absolute;top:0;left:50%;transform:translateX(-50%);width:20px;height:2.5px;
+  border-radius:0 0 3px 3px;background:var(--brand)}
+
+/* ---------- article ---------- */
+.article-head{padding:16px 16px 12px}
+.article-head h2{margin:0;font-size:19px;font-weight:600;color:var(--brand);letter-spacing:-.2px}
+.article-head .meta{font-size:11.5px;color:var(--muted);margin-top:5px;line-height:1.85}
+.article-body{padding:0 16px 16px;font-family:var(--font-read);font-size:17px;line-height:2.05;white-space:pre-wrap}
+.note{margin:0 16px 14px;background:#faf7ef;border:1px solid #e8ddc6;border-radius:var(--r-sm);padding:9px 11px;font-size:11.5px;color:#7a6a45;line-height:1.8}
 .actions{display:flex;gap:8px;padding:0 16px 16px;flex-wrap:wrap;align-items:center}
-.btn{border:0;border-radius:12px;padding:10px 14px;font:inherit;font-size:14px;cursor:pointer;
-  background:var(--brand);color:#fff;font-weight:600}
-.btn.ghost{background:#fff;border:1px solid var(--line);color:var(--brand)}
-.btn.small{padding:7px 12px;font-size:13px;border-radius:10px;white-space:nowrap;text-decoration:none}
-.disclaimer{background:var(--warnbg);color:var(--warn);border:1px solid #f0dbb5;border-radius:12px;
-  padding:9px 12px;font-size:12px;line-height:1.6;margin-bottom:12px}
-.msg{padding:12px 14px;margin-bottom:10px;border-radius:14px;font-size:15px;white-space:pre-wrap;word-wrap:break-word}
-.msg.u{background:var(--brand);color:#fff;border-bottom-left-radius:4px;margin-inline-start:34px}
-.msg.a{background:var(--card);border:1px solid var(--line);border-bottom-right-radius:4px;margin-inline-end:14px}
+
+/* ---------- buttons ---------- */
+.btn{border:0;border-radius:var(--r-md);padding:0 16px;height:44px;display:inline-flex;align-items:center;justify-content:center;
+  gap:7px;font:inherit;font-size:14px;font-weight:600;cursor:pointer;background:var(--brand);color:#fff;
+  text-decoration:none;transition:background .15s}
+.btn:active{background:var(--brand-700)}
+.btn.ghost{background:#fff;border:1px solid var(--line-2);color:var(--brand);box-shadow:var(--sh-1)}
+.btn.small{height:36px;padding:0 12px;font-size:12.5px;border-radius:var(--r-sm);white-space:nowrap}
+.btn.small .i{width:15px;height:15px}
+.btn:disabled{opacity:.5}
+
+/* ---------- disclaimer / messages ---------- */
+.disclaimer{background:var(--warnbg);color:var(--warn);border:1px solid #f0dbb5;border-radius:var(--r-sm);
+  padding:10px 12px;font-size:11.5px;line-height:1.75;margin-bottom:12px}
+.msg{padding:12px 14px;margin-bottom:10px;font-size:14.5px;line-height:1.9;white-space:pre-wrap;word-wrap:break-word}
+.msg.u{background:var(--brand);color:#fff;border-radius:16px 16px 16px 5px;margin-inline-start:44px;box-shadow:var(--sh-1)}
+.msg.a{background:var(--card);border:1px solid var(--line);border-radius:16px 16px 5px 16px;margin-inline-end:16px;box-shadow:var(--sh-1)}
 .msg .src{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;padding-top:9px;border-top:1px solid var(--line)}
-.srcbtn{background:#eef4f0;border:0;color:var(--brand-2);border-radius:999px;padding:5px 10px;font-size:12px;cursor:pointer}
-.composer{position:sticky;bottom:calc(64px + env(safe-area-inset-bottom));background:var(--bg);
-  padding:8px 0 6px;display:flex;gap:8px;align-items:flex-end}
-.composer textarea{flex:1;border:1px solid var(--line);border-radius:14px;padding:11px 12px;font:inherit;
-  resize:none;max-height:120px;background:#fff;color:var(--ink)}
-.send{width:46px;height:46px;border-radius:50%;border:0;background:var(--brand);color:#fff;font-size:18px;cursor:pointer;flex:0 0 auto}
-.send:disabled{opacity:.45}
-label.f{display:block;font-size:13px;color:var(--muted);margin:12px 0 5px}
-input.f,textarea.f,select.f{width:100%;border:1px solid var(--line);border-radius:12px;padding:11px 12px;
-  font:inherit;background:#fff;color:var(--ink)}
-textarea.f{min-height:96px;resize:vertical}
-.tabbtn{display:flex;gap:8px;margin-bottom:10px}
-.tabbtn button{flex:1;border:1px solid var(--line);background:#fff;border-radius:12px;padding:9px;font:inherit;font-size:14px;cursor:pointer;color:var(--muted)}
-.tabbtn button.on{background:var(--brand);color:#fff;border-color:var(--brand);font-weight:600}
-.out hr{border:0;border-top:1px solid var(--line);margin:10px 0}.out b{color:var(--brand)}
-.out{white-space:pre-wrap;font-size:15px;line-height:1.9;padding:14px;min-height:80px}
+.msg.typing{color:var(--muted);font-size:13.5px;display:flex;align-items:center;gap:8px}
+.srcbtn{background:var(--brand-050);border:1px solid #dde8e1;color:var(--brand-500);border-radius:8px;
+  padding:4px 9px;font:inherit;font-size:11.5px;font-weight:500;cursor:pointer}
+
+/* ---------- composer ---------- */
+.composer{position:sticky;bottom:calc(var(--navh) + env(safe-area-inset-bottom));background:var(--bg);
+  padding:9px 0 7px;display:flex;gap:8px;align-items:flex-end}
+.composer textarea{flex:1;border:1px solid var(--line);border-radius:var(--r-md);padding:11px 12px;font:inherit;
+  font-size:14.5px;line-height:1.6;resize:none;max-height:120px;background:#fff;color:var(--ink);box-shadow:var(--sh-1)}
+.send{width:44px;height:44px;border-radius:50%;border:0;background:var(--brand);color:#fff;display:grid;place-items:center;
+  cursor:pointer;flex:0 0 auto;box-shadow:0 6px 16px -10px rgba(15,61,46,.85)}
+.send:disabled{opacity:.4;box-shadow:none}
+.mic{width:44px;height:44px;border-radius:50%;border:1px solid var(--line-2);background:#fff;color:var(--brand);
+  display:grid;place-items:center;flex:0 0 auto;cursor:pointer;box-shadow:var(--sh-1)}
+.mic.rec{background:var(--danger-100);border-color:#f0b4b4;color:var(--danger);animation:pulse 1.2s infinite}
+.micbtn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line-2);background:#fff;
+  color:var(--brand);border-radius:999px;padding:6px 12px;font:inherit;font-size:12.5px;font-weight:500;cursor:pointer;margin-bottom:6px}
+.micbtn .i{width:15px;height:15px}
+.micbtn.rec{background:var(--danger-100);border-color:#f0b4b4;color:var(--danger);animation:pulse 1.2s infinite}
+@keyframes pulse{50%{opacity:.5}}
+
+/* ---------- forms ---------- */
+label.f{display:block;font-size:12.5px;font-weight:500;color:var(--muted);margin:14px 0 6px}
+input.f,textarea.f,select.f{width:100%;border:1px solid var(--line-2);border-radius:var(--r-sm);padding:11px 12px;
+  font:inherit;font-size:14.5px;background:#fff;color:var(--ink);transition:border-color .15s,box-shadow .15s}
+input.f:focus,textarea.f:focus,select.f:focus{outline:0;border-color:var(--brand-500);box-shadow:0 0 0 3px rgba(28,107,82,.12)}
+textarea.f{min-height:96px;resize:vertical;line-height:1.8}
+.tabbtn{display:flex;gap:8px;margin-bottom:10px;padding:4px;background:#efece4;border-radius:var(--r-md)}
+.tabbtn button{flex:1;border:0;background:transparent;border-radius:9px;padding:8px;font:inherit;font-size:13.5px;
+  font-weight:500;cursor:pointer;color:var(--muted);transition:all .15s}
+.tabbtn button.on{background:#fff;color:var(--brand);font-weight:600;box-shadow:var(--sh-1)}
+.out{white-space:pre-wrap;font-size:14.5px;line-height:1.95;padding:15px;min-height:80px}
+.out hr{border:0;border-top:1px solid var(--line);margin:10px 0}
+.out b{color:var(--brand)}
+
+/* ---------- settings ---------- */
 .settings-list{display:flex;flex-direction:column;gap:10px}
-.settings-entry{width:100%;display:flex;align-items:center;gap:10px;padding:12px 14px;text-align:right;
-  font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);cursor:pointer}
-.settings-entry .icon{font-size:19px;line-height:1}
-.settings-entry .label{flex:1}
-.settings-entry .arrow{font-size:12px;color:var(--muted)}
-.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
-.small{font-size:12px;color:var(--muted)}
-h3.sec{font-size:14px;color:var(--muted);margin:20px 0 8px;font-weight:600}
-.spin{display:inline-block;width:14px;height:14px;border:2px solid #cfd8d3;border-top-color:var(--brand);
+.settings-entry{width:100%;display:flex;align-items:center;gap:12px;padding:13px 14px;text-align:right;
+  font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:var(--r-md);
+  cursor:pointer;box-shadow:var(--sh-1);min-height:56px}
+.settings-entry:active{background:#faf9f5}
+.settings-entry .icon{width:34px;height:34px;border-radius:10px;background:var(--brand-100);color:var(--brand);
+  display:grid;place-items:center;flex:0 0 auto}
+.settings-entry .icon .i{width:18px;height:18px}
+.settings-entry .label{flex:1;font-size:14.5px;font-weight:500}
+.settings-entry .arrow{color:#aab5af;display:grid;place-items:center}
+.settings-entry .arrow .i{width:16px;height:16px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;align-items:center}
+.small{font-size:11.5px;color:var(--muted);line-height:1.85}
+h3.sec{font-size:12px;color:var(--muted);margin:22px 2px 9px;font-weight:600;letter-spacing:.4px}
+.spin{display:inline-block;width:13px;height:13px;border:2px solid #cfd8d3;border-top-color:var(--brand);
   border-radius:50%;animation:sp .8s linear infinite;vertical-align:-2px}
 @keyframes sp{to{transform:rotate(360deg)}}
-.micbtn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:#fff;
-  color:var(--brand);border-radius:999px;padding:6px 12px;font:inherit;font-size:13px;cursor:pointer;margin-bottom:6px}
-.micbtn.rec{background:#fdeeee;border-color:#f0b4b4;color:#a33;animation:pulse 1.2s infinite}
-@keyframes pulse{50%{opacity:.5}}
-.mic{width:46px;height:46px;border-radius:50%;border:1px solid var(--line);background:#fff;color:var(--brand);
-  font-size:18px;flex:0 0 auto;cursor:pointer}
-.mic.rec{background:#fdeeee;border-color:#f0b4b4;color:#a33;animation:pulse 1.2s infinite}
 .toast{position:fixed;bottom:calc(80px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);
-  background:#182420;color:#fff;padding:9px 16px;border-radius:999px;font-size:13px;z-index:99;opacity:0;
-  transition:opacity .2s;pointer-events:none}
-.toast.on{opacity:.95}
+  background:#182420;color:#fff;padding:9px 16px;border-radius:999px;font-size:12.5px;z-index:99;opacity:0;
+  transition:opacity .2s;pointer-events:none;max-width:88vw;text-align:center}
+.toast.on{opacity:.96}
+a{color:var(--brand-500)}
 </style>
 </head>
 <body>
+
+<svg width="0" height="0" style="position:absolute;overflow:hidden" aria-hidden="true" focusable="false">
+  <symbol id="i-chat" viewBox="0 0 24 24"><path d="M20.5 14.5a2.5 2.5 0 0 1-2.5 2.5H8.2L4 20.6V5.5A2.5 2.5 0 0 1 6.5 3h11.5a2.5 2.5 0 0 1 2.5 2.5z"/><path d="M8.5 8.2h7M8.5 12h4.5"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></symbol>
+  <symbol id="i-pen" viewBox="0 0 24 24"><path d="M12.5 20.5H21"/><path d="M16.4 3.9a2.1 2.1 0 0 1 3 3L7.6 18.7l-4.1 1.1 1.1-4.1z"/></symbol>
+  <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 7.5h9M17.5 7.5H20M4 16.5h3.5M11.5 16.5H20"/><circle cx="15" cy="7.5" r="2.2"/><circle cx="9" cy="16.5" r="2.2"/></symbol>
+  <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="2.5" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0"/><path d="M12 18v3.2"/></symbol>
+  <symbol id="i-send" viewBox="0 0 24 24"><path d="M12 19.5V5"/><path d="M6.2 10.8 12 5l5.8 5.8"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M9 5.5 15.5 12 9 18.5"/></symbol>
+  <symbol id="i-chevron" viewBox="0 0 24 24"><path d="M14.5 5.5 8 12l6.5 6.5"/></symbol>
+  <symbol id="i-key" viewBox="0 0 24 24"><circle cx="15.8" cy="8.2" r="3.7"/><path d="M13.2 10.9 4 20.1"/><path d="M7.2 16.9l2 2"/><path d="M9.6 14.5l2 2"/></symbol>
+  <symbol id="i-data" viewBox="0 0 24 24"><ellipse cx="12" cy="5.2" rx="7.5" ry="2.7"/><path d="M4.5 5.2v13.6c0 1.5 3.4 2.7 7.5 2.7s7.5-1.2 7.5-2.7V5.2"/><path d="M4.5 12c0 1.5 3.4 2.7 7.5 2.7s7.5-1.2 7.5-2.7"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.7"/><path d="M12 11v5.6"/><path d="M12 7.6h.01"/></symbol>
+</svg>
+
 <header>
   <img class="logo" src="icon.svg" alt="" aria-hidden="true">
-  <div><h1>المساعد القانوني</h1><div class="sub">العقوبات · الإجراءات · المدني · الأسرة · المخدرات · الإثبات</div></div>
+  <div class="htxt"><h1>المساعد القانوني</h1><div class="sub">العقوبات · الإجراءات · المدني · الأسرة · المخدرات · الإثبات</div></div>
 </header>
 <main>
   <!-- ========== SEARCH ========== -->
   <section class="view" id="v-search">
     <div class="searchbox">
-      <span style="color:#8a9a94">🔍</span>
+      <svg class="i sm" aria-hidden="true"><use href="#i-search"/></svg>
       <input id="q" type="search" placeholder="رقم المادة أو كلمة (٢٣٤، سرقة، حبس)" autocomplete="off">
     </div>
     <div class="chips" id="lawchips"></div>
@@ -131,7 +212,7 @@ h3.sec{font-size:14px;color:var(--muted);margin:20px 0 8px;font-weight:600}
 
   <!-- ========== ARTICLE ========== -->
   <section class="view" id="v-article">
-    <button class="btn ghost small" id="backbtn" style="margin-bottom:10px">→ رجوع</button>
+    <button class="btn ghost small" id="backbtn" style="margin-bottom:10px"><svg class="i sm" aria-hidden="true"><use href="#i-back"/></svg>رجوع</button>
     <div class="card" id="articlecard"></div>
   </section>
 
@@ -145,8 +226,8 @@ h3.sec{font-size:14px;color:var(--muted);margin:20px 0 8px;font-weight:600}
     </div>
     <div class="composer">
       <textarea id="ask" rows="1" placeholder="اكتب واقعة أو سؤال قانوني…"></textarea>
-      <button class="mic" id="askmic" type="button" data-voice="ask" title="إدخال بالصوت" aria-label="إدخال بالصوت">🎤</button>
-      <button class="send" id="sendbtn" title="إرسال">↑</button>
+      <button class="mic" id="askmic" type="button" data-voice="ask" title="إدخال بالصوت" aria-label="إدخال بالصوت"><svg class="i" aria-hidden="true"><use href="#i-mic"/></svg></button>
+      <button class="send" id="sendbtn" title="إرسال" aria-label="إرسال"><svg class="i" aria-hidden="true"><use href="#i-send"/></svg></button>
     </div>
   </section>
 
@@ -159,7 +240,7 @@ h3.sec{font-size:14px;color:var(--muted);margin:20px 0 8px;font-weight:600}
     </div>
     <div class="card" style="padding:14px">
       <label class="f" for="dfacts">الوقائع / موضوع الشكوى</label>
-      <button class="micbtn" id="dfactsmic" type="button" data-voice="dfacts">🎤 إملاء بالصوت</button>
+      <button class="micbtn" id="dfactsmic" type="button" data-voice="dfacts"><svg class="i" aria-hidden="true"><use href="#i-mic"/></svg> إملاء بالصوت</button>
       <textarea class="f" id="dfacts" placeholder="مثال: المتهم تعدى على المجني عليه بالضرب فأحدث إصابات، وتم تحرير تقرير طبي…"></textarea>
       <label class="f">الأطراف</label>
       <input class="f" id="dparties" placeholder="المجني عليه: … / المتهم: …">
@@ -187,14 +268,14 @@ h3.sec{font-size:14px;color:var(--muted);margin:20px 0 8px;font-weight:600}
   <!-- ========== SETTINGS ========== -->
   <section class="view" id="v-settings">
     <div class="settings-list">
-      <button class="card settings-entry" id="openkeysettings" type="button"><span class="icon" aria-hidden="true">🔑</span><span class="label">إعدادات المفتاح</span><span class="arrow" aria-hidden="true">‹</span></button>
-      <button class="card settings-entry" id="opendata" type="button"><span class="icon" aria-hidden="true">🗂️</span><span class="label">بياناتي</span><span class="arrow" aria-hidden="true">‹</span></button>
-      <button class="card settings-entry" id="openabout" type="button"><span class="icon" aria-hidden="true">ℹ️</span><span class="label">عن التطبيق</span><span class="arrow" aria-hidden="true">‹</span></button>
+      <button class="card settings-entry" id="openkeysettings" type="button"><span class="icon" aria-hidden="true"><svg class="i"><use href="#i-key"/></svg></span><span class="label">إعدادات المفتاح</span><span class="arrow" aria-hidden="true"><svg class="i"><use href="#i-chevron"/></svg></span></button>
+      <button class="card settings-entry" id="opendata" type="button"><span class="icon" aria-hidden="true"><svg class="i"><use href="#i-data"/></svg></span><span class="label">بياناتي</span><span class="arrow" aria-hidden="true"><svg class="i"><use href="#i-chevron"/></svg></span></button>
+      <button class="card settings-entry" id="openabout" type="button"><span class="icon" aria-hidden="true"><svg class="i"><use href="#i-info"/></svg></span><span class="label">عن التطبيق</span><span class="arrow" aria-hidden="true"><svg class="i"><use href="#i-chevron"/></svg></span></button>
     </div>
   </section>
 
   <section class="view" id="v-key-settings">
-    <button class="btn ghost small" id="keyback" style="margin-bottom:10px">→ رجوع</button>
+    <button class="btn ghost small" id="keyback" style="margin-bottom:10px"><svg class="i sm" aria-hidden="true"><use href="#i-back"/></svg>رجوع</button>
     <div class="card" style="padding:14px">
       <b>إعدادات المفتاح</b>
       <p class="small" style="margin:4px 0 8px">مفتاح Gemini بيتخزن على جهازك بس، وبيتستخدم مع Google.</p>
@@ -226,7 +307,7 @@ h3.sec{font-size:14px;color:var(--muted);margin:20px 0 8px;font-weight:600}
   </section>
 
   <section class="view" id="v-data">
-    <button class="btn ghost small" id="databack" style="margin-bottom:10px">→ رجوع للإعدادات</button>
+    <button class="btn ghost small" id="databack" style="margin-bottom:10px"><svg class="i sm" aria-hidden="true"><use href="#i-back"/></svg>رجوع للإعدادات</button>
     <h3 class="sec">بياناتي</h3>
     <div class="card" style="padding:14px">
       <div class="row">
@@ -238,7 +319,7 @@ h3.sec{font-size:14px;color:var(--muted);margin:20px 0 8px;font-weight:600}
   </section>
 
   <section class="view" id="v-about">
-    <button class="btn ghost small" id="aboutback" style="margin-bottom:10px">→ رجوع للإعدادات</button>
+    <button class="btn ghost small" id="aboutback" style="margin-bottom:10px"><svg class="i sm" aria-hidden="true"><use href="#i-back"/></svg>رجوع للإعدادات</button>
     <h3 class="sec">عن التطبيق</h3>
     <div class="card" style="padding:14px" id="aboutbox">
       <p class="small" id="aboutsrc"></p>
@@ -249,10 +330,10 @@ h3.sec{font-size:14px;color:var(--muted);margin:20px 0 8px;font-weight:600}
 </main>
 
 <nav>
-  <button class="on" data-v="chat"><span class="ic">💬</span>المساعد</button>
-  <button data-v="search"><span class="ic">🔍</span>بحث</button>
-  <button data-v="draft"><span class="ic">📝</span>صياغة</button>
-  <button data-v="settings"><span class="ic">⚙️</span>إعدادات</button>
+  <button class="on" data-v="chat" aria-label="المساعد"><svg class="i" aria-hidden="true"><use href="#i-chat"/></svg>المساعد</button>
+  <button data-v="search" aria-label="بحث"><svg class="i" aria-hidden="true"><use href="#i-search"/></svg>بحث</button>
+  <button data-v="draft" aria-label="صياغة"><svg class="i" aria-hidden="true"><use href="#i-pen"/></svg>صياغة</button>
+  <button data-v="settings" aria-label="إعدادات"><svg class="i" aria-hidden="true"><use href="#i-sliders"/></svg>إعدادات</button>
 </nav>
 <div class="toast" id="toast"></div>
 <script>
@@ -388,6 +469,37 @@ const CONCEPTS = [
   {q:['عقد','تعاقد','اتفاق'],
    exp:['عقد','تعاقد','ايجاب','قبول','اراده','تراض','التزام'],
    scope:[['civil',89,163]]},
+  /* --- مداخل بالعامية: المستخدم بيحكي بواقعة مش بمصطلح --- */
+  {q:['فلوس','قرض','سلفه','سلفة','دين','مبلغ','ايصال امانه','إيصال أمانة','يرجعلي','مش راضي يرجع','خد فلوسي'],
+   exp:['ايصال','امانه','وديعه','بدد','اختلس','استولي','مبلغ','نقود','دين','اقتراض'],
+   scope:[['penal',340,343]]},
+  {q:['نصب عليا','ضحك عليا','خدعني','محتال','نصب'],
+   exp:['توصل','احتياليه','ايهام','استيلاء','طرق','كذب','تسليم'],
+   scope:[['penal',336,338]]},
+  {q:['قذف','سب','شتم','شتيمه','شتيمة','اهانه','إهانة','تشهير','تنمر','بلطجه','بلطجة'],
+   exp:['قذف','سب','اسناد','واقعه','شرف','اعتبار','خدش','علانيه','تنمر','اهانه'],
+   scope:[['penal',302,309]]},
+  {q:['تهديد','ابتزاز','هددني','بيهددني','يهددني'],
+   exp:['تهديد','اكراه','كتابه','مبلغ','نقود','جريمه','ابتزاز'],
+   scope:[['penal',325,327]]},
+  {q:['اتلاف','إتلاف','اتلف','بوظ','خرب'],
+   exp:['اتلاف','تخريب','اموال','منقوله','ثابته','هدم'],
+   scope:[['penal',361,362]]},
+  {q:['محضر','بلاغ','شكوى','اقدم بلاغ','اعمل محضر','قسم','شرطه'],
+   exp:['تبليغ','شكوى','ضبط','قضائي','استدلالات','محضر','مأمور'],
+   scope:[['proc150',21,30],['proc174',20,30]]},
+  {q:['حبس احتياطي','اخلاء سبيل','إخلاء سبيل','كفاله','كفالة','تجديد حبس','مفرج'],
+   exp:['حبس','احتياطي','افراج','كفاله','قاضي','تحقيق','مده'],
+   scope:[['proc150',139,145]]},
+  {q:['سرقه','سرقة','اتسرق','حرامي','مسروق','سارق','نهب'],
+   exp:['اختلس','سلب','تسلق','كسر','ليل','حيازه','مسروقه','منقول','تعدد'],
+   scope:[['penal',311,327]]},
+  {q:['ضربني','اعتدى','اعتداء','خناقه','خناقة','مشاجره','مشاجرة','ايذاء','إيذاء','تقرير طبي'],
+   exp:['ضرب','جرح','اصابه','عاهه','مرض','قوه','ايداء','تقرير'],
+   scope:[['penal',240,244]]},
+  {q:['عيالي','ولادي','اولادي','رؤيه','رؤية','حضانه','حضانة'],
+   exp:['حضانه','صغير','طفل','رؤيه','اسقاط','ولايه','تربيه'],
+   scope:[['family1929',20,21]]},
 ];
 
 function queryTerms(q){
@@ -698,21 +810,42 @@ function retrieve(query, k=8){
 function articleBlock(L,a){
   return `[${L.name} — ${a.label}]\n${a.text}${a.note?'\n('+a.note+')':''}`;
 }
-function contextFor(query, k=8){
+/* المواد اللي بتحكم الموضوع نفسه: بنجيبها من نطاق المفهوم حتى لو لفظ المستخدم
+   مش موجود حرفيًا في نص المادة (مثال: «خيانة أمانة» ← ٣٤٠–٣٤٣) */
+function scopeArticles(fired, limit=6){
+  const out = [], seen = new Set();
+  for(const c of fired) for(const [law, a, b] of (c.scope||[])){
+    const L = lawById(law); if(!L) continue;
+    for(const art of L.articles){
+      const m = /^(\d+)/.exec(art.n||''); if(!m) continue;
+      const num = +m[1];
+      if(num < a || num > b) continue;
+      const key = L.id+':'+art.n;
+      if(seen.has(key)) continue;
+      seen.add(key); out.push({L, a:art});
+      if(out.length >= limit) return out;
+    }
+  }
+  return out;
+}
+function contextFor(query, k=10){
   const picked = [];
   const seen = new Set();
+  const push = (L,a)=>{ const key = L.id+':'+a.n; if(seen.has(key)) return; seen.add(key); picked.push({L,a}); };
   for(const p of S.pins){
     const L = lawById(p.law); if(!L) continue;
     const a = L.articles.find(x=>x.n===p.n); if(!a) continue;
-    picked.push({L,a}); seen.add(L.id+':'+a.n);
+    push(L,a);
   }
-  for(const h of retrieve(query,k)){
-    const key = h.L.id+':'+h.a.n;
-    if(seen.has(key)) continue;
-    seen.add(key); picked.push(h);
-    if(picked.length>=k+2) break;
+  const {fired} = queryTerms(query);
+  for(const h of scopeArticles(fired, 5)) push(h.L, h.a);
+  for(const h of retrieve(query, k)) push(h.L, h.a);
+  /* لو لسه قليل: وسّع البحث بأطول كلمات الواقعة بعد ما شيلنا الحشو */
+  if(picked.length < 3){
+    const broad = norm(query).split(' ').filter(w=>w.length>3 && !STOP.has(w) && !STOP.has(stripAl(w))).map(stem).join(' ');
+    if(broad) for(const h of retrieve(broad, k)) push(h.L, h.a);
   }
-  return picked;
+  return picked.slice(0, k+3);
 }
 
 /* ================= gemini ================= */
@@ -736,7 +869,7 @@ async function gemini(prompt, system){
   const body = {
     systemInstruction: {parts:[{text: system}]},
     contents: [{role:'user', parts:[{text: prompt}]}],
-    generationConfig: {temperature:0.15, maxOutputTokens:3000, topP:0.9}
+    generationConfig: {temperature:0.3, maxOutputTokens:3000, topP:0.9}
   };
   let lastErr = null;
   for(const model of modelsToTry()){
@@ -760,29 +893,35 @@ async function gemini(prompt, system){
   throw lastErr || new Error('تعذر الاتصال بأي موديل');
 }
 
-const SYS_BASE = `أنت مساعد قانوني مصري بيساعد محامي مصري. بتتكلم عربي فصيح بسيط.
-قواعد صارمة:
-1) استخدم النصوص القانونية المرفقة فقط. ممنوع تألف أو تعيد صياغة نص مادة على إنه نصها.
-2) كل مادة تستشهد بيها اكتب رقمها واسم القانون، وانقل نصها الحرفي بين علامتي «» زي ما هو في المرفق.
-3) لو مفيش مادة من المرفق بتنطبق: اكتب بالحرف «مش موجود في النصوص المتاحة» واقترح كلمات بحث بس. ممنوع تذكر أرقام قوانين أو أرقام مواد أو نصوص من معرفتك العامة.
-4) لو استندت لمواد، اذكر أرقامها في سطر أخير بالشكل: المواد: ... — ولو مفيش، متكتبش السطر ده خالص.
-5) في الآخر دايمًا سطر: «⚠️ مسودة تحتاج مراجعة — ليست استشارة قانونية».
-6) نظّم الإجابة في نقاط قصيرة، بدون مقدمات طويلة.`;
+const SYS_BASE = `أنت مستشار قانوني مصري شغال مع محامٍ مصري (المستخدم). أسلوبك: محامي شاطر قاعد معاه، بيسمع منه ويسأله وينصحه، مش محرك بحث بيرمي نصوص مواد.
+
+طريقة الشغل:
+1) اقرأ واقعة المستخدم كويس، وابنِ على إجاباته اللي فاتت في المحادثة. لو ناقصك تفاصيل مؤثرة (المكان، التاريخ، مستندات أو شهود، صفة الأطراف، المبلغ، هل في محضر أو بلاغ، هل الواقعة متلبس بها، المواعيد اللي فاتت) اسأله ٢–٤ أسئلة قصيرة ومحددة في نقاط، وفي سطر واحد اشرح ليه كل سؤال مهم. اسأل واستنى الإجابة قبل ما تحكم، ومتخمنش تفصيلة وتفتي على أساسها، ومتسألش تاني عن حاجة قالها.
+2) لما يبقى عندك اللي يكفي، جاوب زي المستشار بالترتيب:
+   - **الخلاصة**: سطرين بالمعنى — القانون بيقول إيه في واقعته.
+   - **أفضل مسار**: الطريق اللي تنصحه بيه وليه هو الأفضل، ولو في بديل قول إمتى يكون أنسب.
+   - **الخطوات**: خطوة خطوة بالترتيب — يعمل إيه، يروح فين (قسم / نيابة / محكمة / شهر عقاري / مكتب تسوية)، يقدم إيه من مستندات، مين المسؤول، والمدد أو المواعيد المهمة.
+   - **النتائج المتوقعة والمخاطر**: المتوقع عمليًا، وإيه اللي يغيّر المسار، واللي لازم ياخد باله منه.
+3) الاستشهاد: اذكر رقم المادة واسم القانون بين قوسين جوه الكلام كمرجع بس، زي (مادة ٣٤١ عقوبات) أو (مادة ١٨ إثبات). متنسخش نص المادة كامل، ومتعيدش صياغته على إنه نصها — النص الحرفي بيظهر للمستخدم تحت الإجابة في شرائح المواد.
+4) الالتزام: استخدم المواد المرفقة كمرجع. ممنوع تألف رقم مادة أو نص أو حكم مش موجود في المرفق. لو المرفق مش فيه مادة بتنطبق، اكتب في سطر واحد «مفيش مادة مطابقة في الفهرس المتاح» وكمّل نصيحة عملية، وقل بصراحة إن الجزء ده مش مستند لنص مادة، واسأل عن التفصيل اللي ممكن يوصلنا للمادة الصح. ممنوع ترد بـ«مش موجود في النصوص المتاحة» كرد كامل، وممنوع تسيب المستخدم من غير إجابة أو خطوة تالية.
+5) خليك مختصر ومركّز: جمل قصيرة، عناوين بالخط العريض، ونقاط مرقمة للخطوات. بلاش مقدمات ولا اعتذار ولا تكرار لسؤاله.
+6) آخر سطر دايمًا: «⚠️ مسودة تحتاج مراجعة — ليست استشارة قانونية».`;
 
 function chatContext(q){
-  const picked = contextFor(q, 8);
-  if(!picked.length) return {picked, block:'(لا توجد مواد مطابقة في الفهرس)'};
+  const picked = contextFor(q, 10);
+  if(!picked.length) return {picked, block:'(مفيش مواد مطابقة في الفهرس المتاح)'};
   const block = picked.map(p=>articleBlock(p.L,p.a)).join('\n\n');
   return {picked, block};
 }
 function refreshChat(){
   const log = $('#chatlog');
   if(!S.chat.length){
-    log.innerHTML = `<div class="empty">اسأل عن واقعة أو جريمة أو إجراء، والمساعد هيرجّعلك المواد بنصها.<br><br>
-      جرّب: «واقعة سرقة بالتسلل ليلًا» أو «ضرب بسيط بدون تقرير طبي».</div>`;
+    log.innerHTML = `<div class="empty">احكيلي الواقعة بالتفصيل، وأنا هسألك عن اللي ناقص، وبعدها أقولك رأي القانون والخطوات العملية.<br><br>
+      جرّب: «واحد خد مني فلوس على إنه يشتري حاجة، ومش راضي يرجعها، ومفيش بينا عقد» أو «ضربني قدام شهود وعندي تقرير طبي».</div>`;
   } else {
     log.innerHTML = S.chat.map((m,i)=>{
       if(m.role==='user') return `<div class="msg u">${esc(m.text)}</div>`;
+      if(m.pending) return `<div class="msg a typing"><span class="spin"></span> بيفكر…</div>`;
       const srcs = (m.src||[]).map(s=>`<button class="srcbtn" data-src="${s.law}:${s.n}">${esc(s.label)}</button>`).join('');
       return `<div class="msg a">${mdLite(m.text)}${srcs?`<div class="src">${srcs}</div>`:''}</div>`;
     }).join('');
@@ -802,22 +941,27 @@ async function sendAsk(){
   if(!apiKey()){ refreshChat(); toast('محتاج مفتاح Gemini في الإعدادات'); return; }
   S.busy = true; $('#sendbtn').disabled = true;
   ta.value=''; ta.style.height='auto';
+  const past = S.chat.slice(0,-1);
   S.chat.push({role:'user', text});
-  const pending = {role:'assistant', text:'…'};
+  const pending = {role:'assistant', text:'', pending:true};
   S.chat.push(pending); refreshChat();
-  const {picked, block} = chatContext(text);
-  const history = S.chat.slice(-9,-1).map(m=>`${m.role==='user'?'سؤال':'إجابة'}: ${m.text}`).join('\n');
-  const prompt = `النصوص القانونية المتاحة:\n\n${block}\n\n${history?'سياق المحادثة السابقة:\n'+history+'\n\n':''}سؤال المحامي: ${text}`;
+  /* البحث بآخر سؤالين مع بعض: إجابة المستخدم على سؤال متابعة لازم تفضل في نفس الموضوع */
+  const prevUser = [...past].reverse().find(m=>m.role==='user');
+  const query = prevUser ? prevUser.text + ' ' + text : text;
+  const {picked, block} = chatContext(query);
+  const history = past.filter(m=>!m.pending && m.text).slice(-12)
+    .map(m=>`${m.role==='user'?'المحامي':'أنت'}: ${m.text}`).join('\n');
+  const prompt = `المواد المتاحة من الفهرس:\n\n${block}\n\n${history?'المحادثة اللي فاتت (الأحدث في الآخر):\n'+history+'\n\n':''}رسالة المحامي دلوقتي: ${text}`;
   try{
     const ans = await gemini(prompt, SYS_BASE);
-    pending.text = ans;
+    pending.text = ans; pending.pending = false;
     pending.src = picked.map(p=>({law:p.L.id, n:p.a.n, label:p.a.label}));
   }catch(e){
     pending.text = '⚠️ خطأ: ' + safeErrorText(e);
-    pending.src = [];
+    pending.src = []; pending.pending = false;
   }
   S.busy=false; $('#sendbtn').disabled=false;
-  localStorage.setItem(LS.chat, JSON.stringify(S.chat.slice(-40)));
+  localStorage.setItem(LS.chat, JSON.stringify(S.chat.filter(m=>!m.pending).slice(-40)));
   refreshChat();
 }
 $('#sendbtn').onclick = sendAsk;
@@ -989,10 +1133,12 @@ function printHtml(title, text){
     if(/^---$/.test(t)) return '<hr>';
     return `<p>${esc2(t.replace(/\*\*/g,''))}</p>`;
   }).join('');
+  const base = location.href.replace(/[^/]*$/,'');
   return `<!doctype html><html dir="rtl" lang="ar"><head><meta charset="utf-8"><title>${esc2(title)}</title>
 <style>
+@font-face{font-family:'QanuniNaskh';src:url('${base}fonts/naskh-400-arabic.woff2') format('woff2');font-display:swap}
 @page{size:A4;margin:18mm}
-body{font-family:"Noto Naskh Arabic","Traditional Arabic",serif;font-size:14pt;line-height:1.95;color:#111}
+body{font-family:'QanuniNaskh',"Noto Naskh Arabic","Traditional Arabic",serif;font-size:14pt;line-height:1.95;color:#111}
 h1{font-size:18pt;text-align:center;margin:0 0 4px}
 .meta{text-align:center;color:#555;font-size:11pt;margin-bottom:16px}
 h3{font-size:15pt;margin:14px 0 6px;color:#0f3d2e}
