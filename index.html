@@ -23,7 +23,7 @@ html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);
 body{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
 header{position:sticky;top:0;z-index:20;background:var(--brand);color:#fff;
   padding:calc(10px + env(safe-area-inset-top)) 16px 10px;display:flex;align-items:center;gap:10px}
-header .logo{width:32px;height:32px;flex:0 0 auto}
+header .logo{width:42px;height:42px;flex:0 0 auto;object-fit:contain;border-radius:10px}
 header h1{font-size:17px;margin:0;font-weight:700;letter-spacing:.2px}
 header .sub{font-size:11px;opacity:.75;margin-top:-2px}
 main{padding:14px 14px 20px;max-width:720px;margin:0 auto}
@@ -101,12 +101,12 @@ h3.sec{font-size:14px;color:var(--muted);margin:20px 0 8px;font-weight:600}
 </head>
 <body>
 <header>
-  <svg class="logo" viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="12" fill="#1c6b52"/><path d="M24 10v22M18 14h12M15 20h18l-4 8H19l-4-8zM17 32h14" stroke="#f2e6c8" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  <img class="logo" src="icon.svg" alt="" aria-hidden="true">
   <div><h1>المساعد القانوني</h1><div class="sub">قانون العقوبات · الإجراءات الجنائية</div></div>
 </header>
 <main>
   <!-- ========== SEARCH ========== -->
-  <section class="view on" id="v-search">
+  <section class="view" id="v-search">
     <div class="searchbox">
       <span style="color:#8a9a94">🔍</span>
       <input id="q" type="search" placeholder="رقم المادة أو كلمة (٢٣٤، سرقة، حبس)" autocomplete="off">
@@ -122,7 +122,7 @@ h3.sec{font-size:14px;color:var(--muted);margin:20px 0 8px;font-weight:600}
   </section>
 
   <!-- ========== CHAT ========== -->
-  <section class="view" id="v-chat">
+  <section class="view on" id="v-chat">
     <div class="disclaimer">إجابات الذكاء الاصطناعي مسودات تحتاج مراجعتك قبل الاستخدام. ليست استشارة قانونية ولا تغني عن الرجوع للنص الرسمي.</div>
     <div id="chatlog"></div>
     <div id="keygate" class="card" style="padding:16px;display:none">
@@ -213,8 +213,8 @@ h3.sec{font-size:14px;color:var(--muted);margin:20px 0 8px;font-weight:600}
 </main>
 
 <nav>
-  <button class="on" data-v="search"><span class="ic">🔍</span>بحث</button>
-  <button data-v="chat"><span class="ic">💬</span>المساعد</button>
+  <button data-v="search"><span class="ic">🔍</span>بحث</button>
+  <button class="on" data-v="chat"><span class="ic">💬</span>المساعد</button>
   <button data-v="draft"><span class="ic">📝</span>صياغة</button>
   <button data-v="settings"><span class="ic">⚙️</span>إعدادات</button>
 </nav>
