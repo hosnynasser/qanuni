@@ -124,7 +124,7 @@ h3.sec{font-size:14px;color:var(--muted);margin:20px 0 8px;font-weight:600}
 
   <!-- ========== ARTICLE ========== -->
   <section class="view" id="v-article">
-    <button class="btn ghost small" id="backbtn" style="margin-bottom:10px">→ رجوع للبحث</button>
+    <button class="btn ghost small" id="backbtn" style="margin-bottom:10px">→ رجوع</button>
     <div class="card" id="articlecard"></div>
   </section>
 
@@ -185,7 +185,7 @@ h3.sec{font-size:14px;color:var(--muted);margin:20px 0 8px;font-weight:600}
   </section>
 
   <section class="view" id="v-key-settings">
-    <button class="btn ghost small" id="keyback" style="margin-bottom:10px">→ رجوع للإعدادات</button>
+    <button class="btn ghost small" id="keyback" style="margin-bottom:10px">→ رجوع</button>
     <div class="card" style="padding:14px">
       <b>إعدادات المفتاح</b>
       <p class="small" style="margin:4px 0 8px">مفتاح Gemini بيتخزن على جهازك بس، وبيتستخدم مع Google.</p>
@@ -253,7 +253,7 @@ const LS = {
 };
 const S = {
   data:null, laws:[], law:'all', q:'', cur:null,
-  chat:[], pins:[], busy:false, draftType:'محضر', keyEditing:false
+  chat:[], pins:[], busy:false, draftType:'محضر', keyEditing:false, view:'chat'
 };
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
@@ -439,7 +439,7 @@ function runSearch(){
 }
 
 /* ================= article view ================= */
-function openArticle(L,a){
+function renderArticle(L,a){
   S.cur = {L,a};
   const pinned = S.pins.some(p=>p.law===L.id && p.n===a.n);
   $('#articlecard').innerHTML = `
@@ -455,8 +455,11 @@ function openArticle(L,a){
     ${a.note?`<div class="note">${esc(a.note)}</div>`:''}
     <div class="article-body">${esc(a.text)}</div>
     <div class="small" style="padding:0 16px 16px">${esc(L.status)} · ${esc(L.amend)}</div>`;
-  $('#pinart').onclick = ()=>{ togglePin(L,a); openArticle(L,a); };
+  $('#pinart').onclick = ()=>{ togglePin(L,a); renderArticle(L,a); };
   $('#askart').onclick = ()=>{ go('chat'); $('#ask').value = `اشرحلي نطاق تطبيق ${a.label} من ${L.name} وإمتى بتتطبق`; $('#ask').focus(); };
+}
+function openArticle(L,a){
+  renderArticle(L,a);
   go('article');
 }
 
@@ -474,25 +477,90 @@ function updatePinUI(){
   $('#addpin').onclick = ()=> { if(!S.pins.length){ toast('ثبّت مواد من البحث الأول'); return; } go('draft'); toast(`${S.pins.length} مادة مثبتة هتستخدم في الصياغة`); };
 }
 
-/* ================= navigation ================= */
-function go(v){
-  if(v==='key-settings'){
+const NAV_APP='qanuni-history-v1';
+const NAV_VIEWS=new Set(['search','article','chat','draft','settings','key-settings','data','about']);
+function routeState(view,depth=0){
+  const state={app:NAV_APP,view,depth,scrollY:0};
+  if(view==='article' && S.cur) state.article={law:S.cur.L.id,number:S.cur.a.n};
+  return state;
+}
+function isAppRoute(state){ return Boolean(state && state.app===NAV_APP && NAV_VIEWS.has(state.view)); }
+function renderRoute(state,restoreScroll=false){
+  let view=NAV_VIEWS.has(state&&state.view)?state.view:'chat';
+  if(view==='article'){
+    if(!S.laws.length) return;
+    const articleRef=state.article||{};
+    const L=lawById(articleRef.law);
+    const a=L && L.articles.find(x=>String(x.n)===String(articleRef.number));
+    if(L && a) renderArticle(L,a);
+    else view='search';
+  }
+  S.view=view;
+  if(view!=='key-settings'){
+    S.keyEditing=false;
+    $('#keyinput').value='';
+    $('#keyinput').type='password';
+    $('#togglekey').style.display='none';
+    $('#togglekey').textContent='إظهار';
+    $('#togglekey').setAttribute('aria-pressed','false');
+  }
+  $$('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+view));
+  const activeNav=['key-settings','data','about'].includes(view)?'settings':view;
+  $$('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===activeNav));
+  window.scrollTo(0,restoreScroll?Math.max(0,Number(state.scrollY)||0):0);
+  if(view==='chat') refreshChat();
+  if(view==='key-settings'){
+    S.keyEditing=false;
+    $('#keyinput').value='';
+    refreshKeySettings();
+  }
+  if(view==='data') updatePinUI();
+  if(view==='about') refreshAbout();
+  if(view==='draft') updatePinUI();
+}
+function go(view){
+  if(!NAV_VIEWS.has(view)) return;
+  if(view==='key-settings'){
     S.keyEditing=false;
     $('#keyinput').value='';
   }
-  $$('.view').forEach(x=>x.classList.remove('on'));
-  $('#v-'+v).classList.add('on');
-  const activeNav = ['key-settings','data','about'].includes(v)? 'settings':v;
-  $$('nav button').forEach(b=>b.classList.toggle('on', b.dataset.v===activeNav));
-  window.scrollTo({top:0});
-  if(v==='chat') refreshChat();
-  if(v==='key-settings') refreshKeySettings();
-  if(v==='data') updatePinUI();
-  if(v==='about') refreshAbout();
-  if(v==='draft') updatePinUI();
+  let current=history.state;
+  if(!isAppRoute(current)){
+    current=routeState(S.view||'chat',0);
+    history.replaceState(current,'',location.href);
+  }
+  const sameArticle=view==='article' && current.view==='article' && current.article && S.cur &&
+    current.article.law===S.cur.L.id && String(current.article.number)===String(S.cur.a.n);
+  if(view===current.view && (view!=='article' || sameArticle)) return;
+  current={...current,scrollY:window.scrollY};
+  history.replaceState(current,'',location.href);
+  const next=routeState(view,(Number(current.depth)||0)+1);
+  try{ history.pushState(next,'',location.href); }
+  catch(e){ renderRoute(next,false); return; }
+  renderRoute(next,false);
+}
+function goBack(fallback='chat'){
+  const current=history.state;
+  if(isAppRoute(current) && Number(current.depth)>0){ history.back(); return; }
+  if(NAV_VIEWS.has(fallback)){
+    const next=routeState(fallback,0);
+    history.replaceState(next,'',location.href);
+    renderRoute(next,false);
+  }
+}
+function initNavigation(){
+  let current=history.state;
+  if(!isAppRoute(current)){
+    current=routeState('chat',0);
+    history.replaceState(current,'',location.href);
+  }
+  S.view=current.view;
+  window.addEventListener('popstate',event=>{
+    if(isAppRoute(event.state)) renderRoute(event.state,true);
+  });
 }
 $$('nav button').forEach(b=>b.onclick=()=>go(b.dataset.v));
-$('#backbtn').onclick=()=>go('search');
+$('#backbtn').onclick=()=>goBack('search');
 $('#q').addEventListener('input', ()=>{ clearTimeout(window._qt); window._qt=setTimeout(runSearch,140); });
 
 /* ================= retrieval ================= */
@@ -644,7 +712,7 @@ const SYS_DRAFT_H = `أنت محامي مصري بتصيغ محاضر (محضر 
 استخدم النصوص المرفقة فقط، ومتألفش نصوص مواد. في الآخر سطر: «⚠️ مسودة تحتاج مراجعة — ليست استشارة قانونية».`;
 
 async function doDraft(){
-  if(!apiKey()){ toast('محتاج مفتاح Gemini في الإعدادات'); go('settings'); return; }
+  if(!apiKey()){ toast('محتاج مفتاح Gemini في الإعدادات'); go('key-settings'); return; }
   const facts=$('#dfacts').value.trim();
   if(!facts){ toast('اكتب الوقائع الأول'); $('#dfacts').focus(); return; }
   const parts=[$('#dparties').value.trim(), $('#dplace').value.trim(), $('#dreq').value.trim()].filter(Boolean);
@@ -735,9 +803,9 @@ function safeErrorText(error, secret=apiKey()){
 $('#openkeysettings').onclick=()=>go('key-settings');
 $('#opendata').onclick=()=>go('data');
 $('#openabout').onclick=()=>go('about');
-$('#keyback').onclick=()=>go('settings');
-$('#databack').onclick=()=>go('settings');
-$('#aboutback').onclick=()=>go('settings');
+$('#keyback').onclick=()=>goBack('settings');
+$('#databack').onclick=()=>goBack('settings');
+$('#aboutback').onclick=()=>goBack('settings');
 $('#addkey').onclick=()=>setKeyEditing(true);
 $('#savekey').onclick=()=>{
   const v=$('#keyinput').value.trim();
@@ -790,10 +858,15 @@ $('#clearpin').onclick = ()=>{ S.pins=[]; localStorage.removeItem(LS.pins); upda
 
 /* ================= init ================= */
 (function init(){
+  initNavigation();
   S.chat = JSON.parse(localStorage.getItem(LS.chat)||'[]');
   S.pins = JSON.parse(localStorage.getItem(LS.pins)||'[]');
   S.law = localStorage.getItem(LS.law)||'all';
-  loadData().then(()=>{ refreshAbout(); updatePinUI(); refreshChat(); });
+  loadData().then(()=>{
+    refreshAbout(); updatePinUI();
+    const state=isAppRoute(history.state)?history.state:routeState('chat',0);
+    renderRoute(state,true);
+  });
   if('serviceWorker' in navigator){
     window.addEventListener('load', ()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
   }
