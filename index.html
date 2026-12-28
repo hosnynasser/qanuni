@@ -109,7 +109,7 @@ h3.sec{font-size:14px;color:var(--muted);margin:20px 0 8px;font-weight:600}
 <body>
 <header>
   <img class="logo" src="icon.svg" alt="" aria-hidden="true">
-  <div><h1>المساعد القانوني</h1><div class="sub">قانون العقوبات · الإجراءات الجنائية</div></div>
+  <div><h1>المساعد القانوني</h1><div class="sub">العقوبات · الإجراءات · المدني · الأسرة · المخدرات · الإثبات</div></div>
 </header>
 <main>
   <!-- ========== SEARCH ========== -->
@@ -295,7 +295,7 @@ function lawById(id){ return S.laws.find(l=>l.id===id); }
 
 function buildLawChips(){
   const wrap = $('#lawchips');
-  const items = [{id:'all', name:'الكل'}, ...S.laws.map(l=>({id:l.id, name:l.id==='penal'?'العقوبات':(l.id==='proc150'?'إجراءات ١٩٥٠':'إجراءات ٢٠٢٧')}))];
+  const items = [{id:'all', name:'الكل'}, ...S.laws.map(l=>({id:l.id, name:l.short||l.name}))];
   wrap.innerHTML = items.map(i=>`<button class="chip ${S.law===i.id?'on':''}" data-law="${i.id}">${i.name}</button>`).join('');
   wrap.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{
     S.law=b.dataset.law; localStorage.setItem(LS.law,S.law); buildLawChips(); runSearch();
@@ -304,9 +304,9 @@ function buildLawChips(){
 
 /* ================= search ================= */
 function lawBadge(L){
-  const cls = L.id==='penal'?'':(L.id==='proc150'?'b2':'b3');
-  const nm = L.id==='penal'?'قانون العقوبات':(L.id==='proc150'?'إجراءات جنائية ١٩٥٠':'إجراءات جنائية ٢٠٢٧');
-  return `<span class="badge ${cls}">${nm}</span>`;
+  const i = Math.max(0, S.laws.findIndex(x=>x.id===L.id));
+  const cls = ['','b2','b3'][i % 3];
+  return `<span class="badge ${cls}">${esc(L.short||L.name)}</span>`;
 }
 function stripAl(w){
   w = w.replace(/^[وف]/, '');
