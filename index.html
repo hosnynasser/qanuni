@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <meta name="theme-color" content="#0f3d2e">
 <title>المساعد القانوني</title>
 <link rel="manifest" href="manifest.webmanifest">
@@ -51,14 +51,12 @@ header{position:sticky;top:0;z-index:20;background:linear-gradient(180deg,#10402
 header .logo{width:38px;height:38px;flex:0 0 auto;object-fit:contain;border-radius:11px;
   background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.14);padding:3px}
 header .htxt{min-width:0;flex:1}
-header h1{font-size:16.5px;margin:0;font-weight:600;line-height:1.4}
+header h1{font-size:16.5px;margin:0;font-weight:600;line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 header .sub{font-size:10.5px;font-weight:400;opacity:.62;margin-top:1px;letter-spacing:.15px;
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
 main{padding:14px 14px 22px;max-width:720px;margin:0 auto}
 .view{display:none}.view.on{display:block}
-#v-chat.on{display:flex;flex-direction:column;min-height:calc(100dvh - var(--navh) - 100px - env(safe-area-inset-bottom))}
-#chatlog{flex:1 1 auto}
 .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg);box-shadow:var(--sh-1)}
 
 /* ---------- search ---------- */
@@ -115,48 +113,77 @@ nav button.on::before{content:'';position:absolute;top:0;left:50%;transform:tran
 .btn:disabled{opacity:.5}
 
 /* ---------- messages ---------- */
-.msg{padding:12px 14px;margin-bottom:10px;font-size:14.5px;line-height:1.9;white-space:pre-wrap;word-wrap:break-word}
-.msg.u{background:var(--brand);color:#fff;border-radius:16px 16px 16px 5px;margin-inline-start:44px;box-shadow:var(--sh-1)}
-.msg.a{background:var(--card);border:1px solid var(--line);border-radius:16px 16px 5px 16px;margin-inline-end:16px;box-shadow:var(--sh-1)}
-.msg .src{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;padding-top:9px;border-top:1px solid var(--line)}
-.msg.typing{color:var(--muted);font-size:13.5px;display:flex;align-items:center;gap:8px}
 .srcbtn{background:var(--brand-050);border:1px solid #dde8e1;color:var(--brand-500);border-radius:8px;
   padding:4px 9px;font:inherit;font-size:11.5px;font-weight:500;cursor:pointer}
 
 /* ---------- composer ---------- */
-.composer{position:sticky;bottom:calc(var(--navh) + env(safe-area-inset-bottom));background:var(--bg);
-  padding:9px 0 7px;display:flex;gap:8px;align-items:flex-end}
-.composer textarea{flex:1;border:1px solid var(--line);border-radius:var(--r-md);padding:11px 12px;font:inherit;
-  font-size:14.5px;line-height:1.6;resize:none;max-height:120px;background:#fff;color:var(--ink);box-shadow:var(--sh-1)}
-.send{width:44px;height:44px;border-radius:50%;border:0;background:var(--brand);color:#fff;display:grid;place-items:center;
-  cursor:pointer;flex:0 0 auto;box-shadow:0 6px 16px -10px rgba(15,61,46,.85)}
-.send:disabled{opacity:.4;box-shadow:none}
-.mic{width:44px;height:44px;border-radius:50%;border:1px solid var(--line-2);background:#fff;color:var(--brand);
-  display:grid;place-items:center;flex:0 0 auto;cursor:pointer;box-shadow:var(--sh-1)}
-.mic.rec{background:var(--danger-100);border-color:#f0b4b4;color:var(--danger);animation:pulse 1.2s infinite}
 .micbtn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line-2);background:#fff;
   color:var(--brand);border-radius:999px;padding:6px 12px;font:inherit;font-size:12.5px;font-weight:500;cursor:pointer;margin-bottom:6px}
 .micbtn .i{width:15px;height:15px}
 .micbtn.rec{background:var(--danger-100);border-color:#f0b4b4;color:var(--danger);animation:pulse 1.2s infinite}
 @keyframes pulse{50%{opacity:.5}}
 
-/* ---------- chat toolbar + saved conversations ---------- */
-.chatbar{display:flex;gap:8px;align-items:center;padding:0 0 10px}
-.chatbtn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line-2);background:#fff;color:var(--brand);
-  border-radius:999px;padding:7px 13px;font:inherit;font-size:12.5px;font-weight:500;cursor:pointer;box-shadow:var(--sh-1)}
-.chatbtn:active{background:var(--brand-050)}
-.chatbtn .i{width:16px;height:16px}
-.threads{display:flex;flex-direction:column;gap:9px}
-.thread{display:flex;align-items:center;gap:6px;background:var(--card);border:1px solid var(--line);
-  border-radius:var(--r-md);box-shadow:var(--sh-1);padding:4px 6px}
-.thread.cur{border-color:#cfe0d6;background:var(--brand-050)}
-.thread-main{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:3px;
-  background:none;border:0;padding:9px 6px;font:inherit;text-align:right;cursor:pointer;color:var(--ink)}
-.thread-main .tt{font-size:14px;font-weight:500;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.thread-main .tm{font-size:11px;color:var(--muted)}
-.thread-del{width:34px;height:34px;border-radius:9px;border:1px solid var(--line);background:#fff;color:var(--danger);
-  display:grid;place-items:center;cursor:pointer;flex:0 0 auto}
-.thread-del .i{width:16px;height:16px}
+/* ---------- chat: turns, composer, drawer ---------- */
+.hbtn{width:36px;height:36px;border-radius:11px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.09);
+  color:#fff;display:grid;place-items:center;cursor:pointer;flex:0 0 auto;margin-inline-start:auto}
+.hbtn + .hbtn{margin-inline-start:0}
+.hbtn .i{width:19px;height:19px}
+
+#chatlog{display:flex;flex-direction:column;gap:16px}
+.turn{display:flex;gap:9px;align-items:flex-start}
+.turn.u{justify-content:flex-start}
+.turn.u .bubble{background:var(--brand);color:#fff;border-radius:18px 18px 18px 6px;padding:11px 14px;max-width:86%;
+  font-size:14.5px;line-height:1.85;white-space:pre-wrap;word-wrap:break-word;box-shadow:var(--sh-1)}
+.mark{width:26px;height:26px;border-radius:50%;background:var(--brand);color:#f2e6c8;display:grid;place-items:center;
+  font-size:12.5px;font-weight:600;flex:0 0 auto;margin-top:1px}
+.turn.a .body{flex:1;min-width:0;font-size:15px;line-height:1.95;color:var(--ink)}
+.turn.a .body.typing{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:13.5px}
+.rtext{white-space:pre-wrap;word-wrap:break-word}
+.rfoot{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px}
+.rbtn{display:inline-flex;align-items:center;gap:5px;background:none;border:1px solid var(--line);border-radius:8px;
+  padding:4px 8px;font:inherit;font-size:11.5px;color:var(--muted);cursor:pointer}
+.rbtn:active{background:var(--brand-050);color:var(--brand)}
+.src{display:flex;gap:6px;flex-wrap:wrap}
+
+#v-chat.on{padding-bottom:78px}
+.composer{position:fixed;left:0;right:0;bottom:calc(var(--navh) + env(safe-area-inset-bottom));z-index:15;
+  padding:6px 14px 8px;background:linear-gradient(180deg,rgba(247,246,242,0),var(--bg) 38%)}
+.cbox{max-width:720px;margin:0 auto;display:flex;align-items:flex-end;gap:6px;background:#fff;
+  border:1px solid var(--line-2);border-radius:22px;padding:6px;box-shadow:0 2px 4px rgba(15,61,46,.04),0 12px 28px -18px rgba(15,61,46,.45)}
+.cbox textarea{flex:1;border:0;outline:0;background:transparent;font:inherit;font-size:14.5px;line-height:1.6;
+  padding:9px 8px;resize:none;max-height:120px;color:var(--ink)}
+.cbtn{width:36px;height:36px;border-radius:50%;border:0;display:grid;place-items:center;cursor:pointer;flex:0 0 auto}
+.cbtn .i{width:19px;height:19px}
+.cbtn.mic{background:#f2f5f3;color:var(--brand)}
+.cbtn.mic.rec{background:var(--danger-100);color:var(--danger);animation:pulse 1.2s infinite}
+.cbtn.send{background:var(--brand);color:#fff}
+.cbtn.send:disabled{opacity:.4}
+
+.scrim{position:fixed;inset:0;background:rgba(10,25,20,.42);opacity:0;pointer-events:none;transition:opacity .2s;z-index:40}
+.scrim.on{opacity:1;pointer-events:auto}
+.drawer{position:fixed;top:0;right:0;height:100dvh;width:min(86vw,320px);background:#fff;z-index:41;
+  transform:translateX(100%);transition:transform .22s ease;display:flex;flex-direction:column;
+  border-left:1px solid var(--line);box-shadow:-16px 0 40px -26px rgba(11,47,35,.55);
+  padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}
+.drawer.on{transform:translateX(0)}
+.dhead{display:flex;align-items:center;justify-content:space-between;padding:14px 14px 6px}
+.dtitle{font-size:14px;font-weight:600;color:var(--brand)}
+.dclose{width:32px;height:32px;border-radius:9px;border:1px solid var(--line);background:#fff;color:var(--muted);
+  display:grid;place-items:center;cursor:pointer}
+.dnew{margin:6px 12px 8px;display:flex;align-items:center;justify-content:center;gap:8px;border:1px solid var(--brand);
+  background:var(--brand);color:#fff;border-radius:12px;padding:11px;font:inherit;font-size:13.5px;font-weight:600;cursor:pointer}
+.dnew .i{width:16px;height:16px}
+.dlist{flex:1;overflow-y:auto;padding:0 8px 24px}
+.dgroup{font-size:11px;color:var(--muted);font-weight:600;padding:14px 8px 6px}
+.drow{display:flex;align-items:center;gap:2px;border-radius:10px}
+.drow.cur{background:var(--brand-050)}
+.dopen{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;align-items:flex-start;background:none;border:0;
+  padding:9px 8px;font:inherit;text-align:right;cursor:pointer;color:var(--ink);border-radius:10px}
+.dopen .dt{font-size:13px;font-weight:500;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dopen .dd{font-size:10.5px;color:var(--muted)}
+.ddel{width:30px;height:30px;border-radius:8px;border:0;background:none;color:#b0bab5;display:grid;place-items:center;cursor:pointer;flex:0 0 auto}
+.ddel:active{color:var(--danger);background:var(--danger-100)}
+.ddel .i{width:16px;height:16px}
 
 /* ---------- forms ---------- */
 label.f{display:block;font-size:12.5px;font-weight:500;color:var(--muted);margin:14px 0 6px}
@@ -210,6 +237,8 @@ a{color:var(--brand-500)}
   <symbol id="i-chevron" viewBox="0 0 24 24"><path d="M14.5 5.5 8 12l6.5 6.5"/></symbol>
   <symbol id="i-key" viewBox="0 0 24 24"><circle cx="15.8" cy="8.2" r="3.7"/><path d="M13.2 10.9 4 20.1"/><path d="M7.2 16.9l2 2"/><path d="M9.6 14.5l2 2"/></symbol>
   <symbol id="i-data" viewBox="0 0 24 24"><ellipse cx="12" cy="5.2" rx="7.5" ry="2.7"/><path d="M4.5 5.2v13.6c0 1.5 3.4 2.7 7.5 2.7s7.5-1.2 7.5-2.7V5.2"/><path d="M4.5 12c0 1.5 3.4 2.7 7.5 2.7s7.5-1.2 7.5-2.7"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8.5" y="8.5" width="11.5" height="11.5" rx="2.4"/><path d="M15.5 5.5a2 2 0 0 0-2-2H6a2.5 2.5 0 0 0-2.5 2.5V14a2 2 0 0 0 2 2"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10"/></symbol>
   <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5.5v13M5.5 12h13"/></symbol>
   <symbol id="i-history" viewBox="0 0 24 24"><path d="M3.6 11.2a8.5 8.5 0 1 1 2.2 6"/><path d="M3.2 5.6v5.6h5.6"/><path d="M12 8.2v4.2l3 1.8"/></symbol>
   <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4.5 6.8h15"/><path d="M9.2 6.8V4.9c0-.8.6-1.4 1.4-1.4h2.8c.8 0 1.4.6 1.4 1.4v1.9"/><path d="M6.6 6.8l.9 12.1c.1.9.8 1.6 1.7 1.6h5.6c.9 0 1.6-.7 1.7-1.6l.9-12.1"/><path d="M10.4 10.6v6M13.6 10.6v6"/></symbol>
@@ -218,7 +247,9 @@ a{color:var(--brand-500)}
 
 <header>
   <img class="logo" src="icon.svg" alt="" aria-hidden="true">
-  <div class="htxt"><h1>المساعد القانوني</h1><div class="sub">العقوبات · الإجراءات · المدني · الأسرة · المخدرات · الإثبات</div></div>
+  <div class="htxt"><h1 id="apptitle">المساعد القانوني</h1><div class="sub">العقوبات · الإجراءات · المدني · الأسرة · المخدرات · الإثبات</div></div>
+  <button class="hbtn" id="hdrnew" type="button" title="محادثة جديدة" aria-label="محادثة جديدة"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg></button>
+  <button class="hbtn" id="hdrmenu" type="button" title="المحادثات" aria-label="المحادثات"><svg class="i" aria-hidden="true"><use href="#i-menu"/></svg></button>
 </header>
 <main>
   <!-- ========== SEARCH ========== -->
@@ -239,10 +270,6 @@ a{color:var(--brand-500)}
 
   <!-- ========== CHAT ========== -->
   <section class="view on" id="v-chat">
-    <div class="chatbar">
-      <button class="chatbtn" id="newchat" type="button"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg>محادثة جديدة</button>
-      <button class="chatbtn" id="openhist" type="button"><svg class="i" aria-hidden="true"><use href="#i-history"/></svg>المحادثات</button>
-    </div>
     <div id="chatlog"></div>
     <div id="keygate" class="card" style="padding:16px;display:none">
       <b>محتاج مفتاح Gemini</b>
@@ -250,9 +277,11 @@ a{color:var(--brand-500)}
       <div class="row"><button class="btn small" onclick="go('key-settings')">فتح الإعدادات</button></div>
     </div>
     <div class="composer">
-      <textarea id="ask" rows="1" placeholder="اكتب واقعة أو سؤال قانوني…"></textarea>
-      <button class="mic" id="askmic" type="button" data-voice="ask" title="إدخال بالصوت" aria-label="إدخال بالصوت"><svg class="i" aria-hidden="true"><use href="#i-mic"/></svg></button>
-      <button class="send" id="sendbtn" title="إرسال" aria-label="إرسال"><svg class="i" aria-hidden="true"><use href="#i-send"/></svg></button>
+      <div class="cbox">
+        <textarea id="ask" rows="1" placeholder="اكتب واقعة أو سؤال قانوني…"></textarea>
+        <button class="cbtn mic" id="askmic" type="button" data-voice="ask" title="إدخال بالصوت" aria-label="إدخال بالصوت"><svg class="i" aria-hidden="true"><use href="#i-mic"/></svg></button>
+        <button class="cbtn send" id="sendbtn" title="إرسال" aria-label="إرسال"><svg class="i" aria-hidden="true"><use href="#i-send"/></svg></button>
+      </div>
     </div>
   </section>
 
@@ -287,14 +316,6 @@ a{color:var(--brand-500)}
         <button class="btn small ghost" id="sharebtn">مشاركة</button>
       </div>
     </div>
-  </section>
-
-  <!-- ========== SAVED CONVERSATIONS ========== -->
-  <section class="view" id="v-threads">
-    <button class="btn ghost small" id="threadsback" style="margin-bottom:10px"><svg class="i sm" aria-hidden="true"><use href="#i-back"/></svg>رجوع</button>
-    <h3 class="sec">المحادثات المحفوظة</h3>
-    <div class="threads" id="threadlist"></div>
-    <p class="small" style="margin-top:14px">كل محادثة بتتحفظ على جهازك، ومفيش حاجة بتتمسح غير لما تحذفها انت.</p>
   </section>
 
   <!-- ========== SETTINGS ========== -->
@@ -360,6 +381,16 @@ a{color:var(--brand-500)}
     </div>
   </section>
 </main>
+
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" aria-hidden="true" aria-label="المحادثات">
+  <div class="dhead">
+    <div class="dtitle">المحادثات</div>
+    <button class="dclose" id="dclose" type="button" aria-label="إغلاق"><svg class="i sm" aria-hidden="true"><use href="#i-back"/></svg></button>
+  </div>
+  <button class="dnew" id="dnewchat" type="button"><svg class="i sm" aria-hidden="true"><use href="#i-plus"/></svg>محادثة جديدة</button>
+  <div class="dlist" id="dlist"></div>
+</aside>
 
 <nav>
   <button class="on" data-v="chat" aria-label="المساعد"><svg class="i" aria-hidden="true"><use href="#i-chat"/></svg>المساعد</button>
@@ -800,14 +831,14 @@ function newThread(){
   if(cur && !cur.messages.length){ toast('المحادثة الحالية لسه فاضية'); go('chat'); return; }
   const t = freshThread();
   S.threads.unshift(t); S.currentId = t.id; S.chat = t.messages;
-  saveThreads(); go('chat'); refreshChat();
+  saveThreads(); closeDrawer(); go('chat'); refreshChat(); syncHeader();
   setTimeout(()=>{ try{ $('#ask').focus(); }catch(e){} }, 120);
 }
 function openThread(id){
   const t = S.threads.find(x=>x.id===id);
   if(!t) return;
   S.currentId = t.id; S.chat = t.messages;
-  saveThreads(); go('chat'); refreshChat();
+  saveThreads(); closeDrawer(); go('chat'); refreshChat(); syncHeader();
   setTimeout(()=>{ try{ window.scrollTo(0, document.body.scrollHeight); }catch(e){} }, 80);
 }
 function deleteThread(id){
@@ -821,7 +852,7 @@ function deleteThread(id){
     else { const f = freshThread(); S.threads.unshift(f); S.currentId = f.id; }
   }
   S.chat = currentThread().messages;
-  saveThreads(); renderThreads(); refreshChat();
+  saveThreads(); renderDrawer(); refreshChat(); syncHeader();
   toast('اتمسحت المحادثة');
 }
 function fmtWhen(iso){
@@ -830,27 +861,71 @@ function fmtWhen(iso){
   try{ return new Intl.DateTimeFormat('ar-EG',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'}).format(d); }
   catch(e){ return d.toLocaleDateString('ar-EG'); }
 }
-function renderThreads(){
-  const box = $('#threadlist');
+function dayGroup(iso){
+  const d = new Date(iso||Date.now());
+  const now = new Date();
+  const start = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+  const t = d.getTime();
+  if(!Number.isFinite(t)) return 'أقدم';
+  if(t >= start) return 'اليوم';
+  if(t >= start - 86400000) return 'أمس';
+  return 'أقدم';
+}
+function timeLabel(iso){
+  const d = new Date(iso||Date.now());
+  if(!Number.isFinite(d.getTime())) return '';
+  const now = new Date();
+  const sameDay = d.toDateString() === now.toDateString();
+  try{
+    return new Intl.DateTimeFormat('ar-EG', sameDay ? {hour:'2-digit',minute:'2-digit'} : {day:'numeric',month:'short'}).format(d);
+  }catch(e){ return ''; }
+}
+function renderDrawer(){
+  const box = $('#dlist');
   if(!box) return;
   const list = [...S.threads].sort((a,b)=>String(b.updatedAt||'').localeCompare(String(a.updatedAt||'')));
-  if(!list.length){ box.innerHTML = '<div class="empty">مفيش محادثات محفوظة</div>'; return; }
-  box.innerHTML = list.map(t=>{
-    const asked = t.messages.filter(m=>m.role==='user').length;
-    return `<div class="thread ${t.id===S.currentId?'cur':''}">
-      <button class="thread-main" data-open="${t.id}" type="button">
-        <span class="tt">${esc(t.title||DEFAULT_TITLE)}</span>
-        <span class="tm">${esc(fmtWhen(t.updatedAt))}${asked?' · '+asked+' سؤال':''}</span>
-      </button>
-      <button class="thread-del" data-del="${t.id}" type="button" title="حذف المحادثة" aria-label="حذف المحادثة"><svg class="i" aria-hidden="true"><use href="#i-trash"/></svg></button>
-    </div>`;
-  }).join('');
+  const groups = ['اليوم','أمس','أقدم'];
+  let html = '';
+  for(const g of groups){
+    const items = list.filter(t=>dayGroup(t.updatedAt)===g);
+    if(!items.length) continue;
+    html += `<div class="dgroup">${g}</div>`;
+    html += items.map(t=>{
+      const asked = t.messages.filter(m=>m.role==='user').length;
+      return `<div class="drow ${t.id===S.currentId?'cur':''}">
+        <button class="dopen" data-open="${t.id}" type="button">
+          <span class="dt">${esc(t.title||DEFAULT_TITLE)}</span>
+          <span class="dd">${esc(timeLabel(t.updatedAt))}${asked?' · '+asked+' سؤال':''}</span>
+        </button>
+        <button class="ddel" data-del="${t.id}" type="button" title="حذف المحادثة" aria-label="حذف المحادثة"><svg class="i" aria-hidden="true"><use href="#i-trash"/></svg></button>
+      </div>`;
+    }).join('');
+  }
+  box.innerHTML = html || '<div class="empty">مفيش محادثات محفوظة</div>';
   box.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>openThread(b.dataset.open));
   box.querySelectorAll('[data-del]').forEach(b=>b.onclick=ev=>{ ev.stopPropagation(); deleteThread(b.dataset.del); });
 }
+function openDrawer(){
+  renderDrawer();
+  $('#drawer').classList.add('on');
+  $('#drawer').setAttribute('aria-hidden','false');
+  $('#scrim').classList.add('on');
+}
+function closeDrawer(){
+  $('#drawer').classList.remove('on');
+  $('#drawer').setAttribute('aria-hidden','true');
+  $('#scrim').classList.remove('on');
+}
+function syncHeader(){
+  const t = currentThread();
+  const el = $('#apptitle');
+  if(!el) return;
+  const onChat = (S.view||'chat')==='chat';
+  el.textContent = (onChat && t && t.messages.length) ? clip(t.title, 26) : 'المساعد القانوني';
+}
 
 const NAV_APP='qanuni-history-v1';
-const NAV_VIEWS=new Set(['search','article','chat','draft','settings','key-settings','data','about','threads']);
+const NAV_VIEWS=new Set(['search','article','chat','draft','settings','key-settings','data','about']);
 function routeState(view,depth=0){
   const state={app:NAV_APP,view,depth,scrollY:0};
   if(view==='article' && S.cur) state.article={law:S.cur.L.id,number:S.cur.a.n};
@@ -877,7 +952,7 @@ function renderRoute(state,restoreScroll=false){
     $('#togglekey').setAttribute('aria-pressed','false');
   }
   $$('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+view));
-  const activeNav=['key-settings','data','about'].includes(view)?'settings':(view==='threads'?'chat':view);
+  const activeNav=['key-settings','data','about'].includes(view)?'settings':view;
   $$('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===activeNav));
   window.scrollTo(0,restoreScroll?Math.max(0,Number(state.scrollY)||0):0);
   if(view==='chat') refreshChat();
@@ -887,7 +962,7 @@ function renderRoute(state,restoreScroll=false){
     refreshKeySettings();
   }
   if(view==='data') updatePinUI();
-  if(view==='threads') renderThreads();
+  syncHeader();
   if(view==='about') refreshAbout();
   if(view==='draft') updatePinUI();
 }
@@ -934,9 +1009,11 @@ function initNavigation(){
 }
 $$('nav button').forEach(b=>b.onclick=()=>go(b.dataset.v));
 $('#backbtn').onclick=()=>goBack('search');
-$('#newchat').onclick=newThread;
-$('#openhist').onclick=()=>go('threads');
-$('#threadsback').onclick=()=>goBack('chat');
+$('#hdrnew').onclick=newThread;
+$('#hdrmenu').onclick=openDrawer;
+$('#dnewchat').onclick=newThread;
+$('#dclose').onclick=closeDrawer;
+$('#scrim').onclick=closeDrawer;
 $('#q').addEventListener('input', ()=>{ clearTimeout(window._qt); window._qt=setTimeout(runSearch,140); });
 
 /* ================= retrieval ================= */
@@ -1066,20 +1143,35 @@ function refreshChat(){
       جرّب: «واحد خد مني فلوس على إنه يشتري حاجة، ومش راضي يرجعها، ومفيش بينا عقد» أو «ضربني قدام شهود وعندي تقرير طبي».</div>`;
   } else {
     log.innerHTML = S.chat.map((m,i)=>{
-      if(m.role==='user') return `<div class="msg u">${esc(m.text)}</div>`;
-      if(m.pending) return `<div class="msg a typing"><span class="spin"></span> بيفكر…</div>`;
+      if(m.role==='user') return `<div class="turn u"><div class="bubble">${esc(m.text)}</div></div>`;
+      if(m.pending) return `<div class="turn a"><span class="mark" aria-hidden="true">ق</span><div class="body typing"><span class="spin"></span> بيفكر…</div></div>`;
       const srcs = (m.src||[]).map(s=>`<button class="srcbtn" data-src="${s.law}:${s.n}">${esc(s.label)}</button>`).join('');
-      return `<div class="msg a">${mdLite(m.text)}${srcs?`<div class="src">${srcs}</div>`:''}</div>`;
+      return `<div class="turn a">
+        <span class="mark" aria-hidden="true">ق</span>
+        <div class="body">
+          <div class="rtext">${mdLite(m.text)}</div>
+          <div class="rfoot">
+            <button class="rbtn" data-copy="${i}" type="button" title="نسخ الرد" aria-label="نسخ الرد"><svg class="i" aria-hidden="true"><use href="#i-copy"/></svg>نسخ</button>
+            ${srcs?`<div class="src">${srcs}</div>`:''}
+          </div>
+        </div>
+      </div>`;
     }).join('');
     log.querySelectorAll('.srcbtn').forEach(b=>b.onclick=()=>{
       const [lid,n]=b.dataset.src.split(':');
       const L=lawById(lid); const a=L&&L.articles.find(x=>x.n===n);
       if(a) openArticle(L,a);
     });
+    log.querySelectorAll('[data-copy]').forEach(b=>b.onclick=async()=>{
+      const m = S.chat[+b.dataset.copy];
+      try{ await navigator.clipboard.writeText((m&&m.text)||''); toast('اتنسخ الرد'); }
+      catch(e){ toast('مش قادر أنسخ'); }
+    });
   }
   const gate = $('#keygate');
   gate.style.display = apiKey()? 'none':'block';
 }
+
 async function sendAsk(){
   const ta = $('#ask');
   const text = ta.value.trim();
@@ -1094,7 +1186,7 @@ async function sendAsk(){
     if(!th.title || th.title===DEFAULT_TITLE) th.title = clip(text);
     th.updatedAt = new Date().toISOString();
   }
-  saveThreads();
+  saveThreads(); syncHeader();
   const pending = {role:'assistant', text:'', pending:true};
   S.chat.push(pending); refreshChat();
   /* البحث بآخر سؤالين مع بعض: إجابة المستخدم على سؤال متابعة لازم تفضل في نفس الموضوع */
@@ -1115,7 +1207,7 @@ async function sendAsk(){
   S.busy=false; $('#sendbtn').disabled=false;
   const done = currentThread();
   if(done) done.updatedAt = new Date().toISOString();
-  saveThreads();
+  saveThreads(); syncHeader();
   refreshChat();
 }
 $('#sendbtn').onclick = sendAsk;
