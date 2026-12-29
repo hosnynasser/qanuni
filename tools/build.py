@@ -66,6 +66,9 @@ def stem(w):
 
 def clean_name(name):
     name = (name or '').strip()
+    name = re.sub(r'^(قانون\s+)+', 'قانون ', name)
+    name = re.sub(r'^الال', 'ال', name)
+    name = re.sub(r'^قانون الال', 'قانون ال', name)
     if name.startswith('قانون'):
         return name
     m = re.match(r'^ب(إصدار|اصدار|تنظيم|تعديل|فرض|إنشاء|انشاء|شأن)(.*)$', name)
@@ -102,8 +105,32 @@ def load_laws():
     return out
 
 
+LEGACY = set(LEGACY_CAT)
+
+
+def dedupe(laws):
+    """نفس القانون ممكن يتحمّل مرتين (نسخة الفهرس القديمة + نسخة المكتبة)؛
+       بنسيب النسخة الأكمل، ولو متساويتين بنسيب اللي ليها اسم مختصر مضبوط"""
+    def key(L):
+        no = re.sub(r'\s+', ' ', (L.get('no') or '')).strip()
+        no = re.sub(r'[٠-٩]', lambda m: str('٠١٢٣٤٥٦٧٨٩'.index(m.group(0))), no)
+        return no or L['id']
+    best = {}
+    for L in laws:
+        k = key(L)
+        cur = best.get(k)
+        if cur is None:
+            best[k] = L
+            continue
+        score_new = (L['count'], L['id'] in LEGACY)
+        score_cur = (cur['count'], cur['id'] in LEGACY)
+        if score_new > score_cur:
+            best[k] = L
+    return list(best.values())
+
+
 def main():
-    laws = load_laws()
+    laws = dedupe(load_laws())
     laws.sort(key=lambda L: (-L['count'], L['id']))
     os.makedirs(SI, exist_ok=True)
     for f in glob.glob(os.path.join(SI, '*.json')):

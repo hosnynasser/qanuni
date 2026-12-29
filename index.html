@@ -777,7 +777,18 @@ function buildLawChips(){
   btn.dataset.picked = S.law==='all' ? '0' : '1';
   const items = [{id:'all', name:'الكل', n:S.data.articles||0},
     ...S.laws.map(l=>({id:l.id, name:l.short||l.name, n:l.count||0}))];
-  list.innerHTML = items.map(i=>`<button type="button" class="catopt ${S.law===i.id?'on':''}" role="option" aria-selected="${S.law===i.id}" data-law="${i.id}"><span>${esc(i.name)}</span><span class="n">${arDigits(i.n)}</span></button>`).join('');
+  list.innerHTML = `<input id="catfilter" class="f" type="search" placeholder="دوّر على قانون بالاسم…" autocomplete="off" style="margin:6px 6px 8px;width:calc(100% - 12px);font-size:13px;padding:8px 10px">`
+    + items.map(i=>`<button type="button" class="catopt ${S.law===i.id?'on':''}" role="option" aria-selected="${S.law===i.id}" data-law="${i.id}"><span>${esc(i.name)}</span><span class="n">${arDigits(i.n)}</span></button>`).join('');
+  const cf = list.querySelector('#catfilter');
+  if(cf){
+    cf.oninput = ()=>{
+      const v = norm(cf.value);
+      list.querySelectorAll('.catopt').forEach(b=>{
+        b.style.display = !v || norm(b.textContent).indexOf(v) >= 0 ? '' : 'none';
+      });
+    };
+    cf.onclick = e=>e.stopPropagation();
+  }
   list.querySelectorAll('.catopt').forEach(b=>b.onclick=e=>{
     e.stopPropagation();
     S.law=b.dataset.law; try{ localStorage.setItem(LS.law,S.law); }catch(_){}
