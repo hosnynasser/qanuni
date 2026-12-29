@@ -800,7 +800,8 @@ function lawBadge(L){
   return `<span class="badge ${cls}">${esc(L.short||L.name)}</span>`;
 }
 function stripAl(w){
-  w = w.replace(/^[وف]/, '');
+  /* «فصل» مش «وصل» — مانشلش حرف الواو/الفا من كلمة قصيرة */
+  if(w.length > 4) w = w.replace(/^[وف]/, '');
   if(w.length>5 && /^(بال|وال|كال|فال)/.test(w)) w = w.slice(3);
   else if(w.length>4 && w.startsWith('لل')) w = w.slice(2);
   if(w.length>3 && w.startsWith('ال')) w = w.slice(2);

@@ -44,7 +44,8 @@ def norm(s):
 
 
 def strip_al(w):
-    w = re.sub(r'^[وف]', '', w)
+    if len(w) > 4:
+        w = re.sub(r'^[وف]', '', w)
     if len(w) > 5 and re.match(r'^(بال|وال|كال|فال)', w):
         w = w[3:]
     elif len(w) > 4 and w.startswith('لل'):
