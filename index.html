@@ -1033,6 +1033,12 @@ function rankSearch(idx, docs, q, limit, lawFilter){
     }
   }
   out.sort((x,y)=>y[0]-x[0]);
+  /* لو السؤال فيه أكتر من كلمة: الأفضل اللي فيه كل الكلمات مع بعض (شيك + رصيد)،
+     ولو مالقيناش كفاية نرجع للترتيب العادي */
+  if(base.length > 1){
+    const all = out.filter(([, i]) => (present.get(i)||0) === full);
+    if(all.length >= 3) return all.slice(0, limit).map(([, i])=>docs[i]);
+  }
   return out.slice(0, limit).map(([sc,i])=>docs[i]);
 }
 
