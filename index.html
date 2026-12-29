@@ -1611,7 +1611,12 @@ function contextFor(query, k=10){
 
 /* ================= gemini ================= */
 const GEMINI = 'https://generativelanguage.googleapis.com/v1beta';
-const MODELS = ['gemini-3.5-flash-lite','gemini-flash-lite-latest','gemini-3.5-flash','gemini-flash-latest','gemini-3.1-flash-lite','gemini-2.5-flash'];
+/* الترتيب ده مبني على قياس فعلي على الخطة المجانية (٢٩ ديسمبر ٢٠٢٦):
+   pro بيرجع 429 «تجاوزت الحصة»، و2.5-pro اتشال من الخدمة (404)، و3.8-flash
+   بيرد رد كامل بس أحيانًا بيتأخر — فبنحاول بيه الأول وبعدين ننزل للموديلات
+   الأسرع، وفي الآخر flash-lite اللي بترد دايمًا. */
+const MODELS = ['gemini-3.8-flash','gemini-3.5-flash','gemini-flash-latest','gemini-3.5-flash-lite','gemini-flash-lite-latest','gemini-3.1-flash-lite'];
+const MODEL_TIMEOUT_MS = 45000;
 function apiKey(){ return localStorage.getItem(LS.key)||''; }
 function curModel(){ return localStorage.getItem(LS.model)||MODELS[0]; }
 function modelsToTry(){
@@ -1624,29 +1629,49 @@ function pickModel(names){
   return f[0]||names[0]||MODELS[0];
 }
 
+/* تنظيف الرد من حروف لغات تانية بتتسلل أحيانًا (صيني/روسي/كوري…) مع الحفاظ
+   على العربي والأرقام والعلامات والرموز التعبيرية */
+function cleanReply(t){
+  if(!t) return '';
+  return t
+    .replace(/[\u0400-\u04FF\u0530-\u058F\u0590-\u05FF\u0900-\u097F\u0E00-\u0E7F\u3040-\u30FF\u3400-\u4DBF\u4E00-\u9FFF\uAC00-\uD7AF\uF900-\uFAFF\uFF01-\uFF65]/g, '')
+    .replace(/\uFFFD/g, '')
+    .replace(/[ \t]+\n/g, '\n')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim();
+}
+
 async function gemini(prompt, system){
   const key = apiKey();
   if(!key) throw new Error('مفيش مفتاح. افتح الإعدادات.');
   const body = {
     systemInstruction: {parts:[{text: system}]},
     contents: [{role:'user', parts:[{text: prompt}]}],
-    generationConfig: {temperature:0.3, maxOutputTokens:3000, topP:0.9}
+    generationConfig: {temperature:0.3, maxOutputTokens:4096, topP:0.9}
   };
   let lastErr = null;
   for(const model of modelsToTry()){
-    const r = await fetch(`${GEMINI}/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key)}`, {
-      method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body)
-    });
-    const j = await r.json().catch(()=>({}));
+    const ac = new AbortController();
+    const timer = setTimeout(()=>ac.abort(), MODEL_TIMEOUT_MS);
+    let r, j = {};
+    try{
+      r = await fetch(`${GEMINI}/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key)}`, {
+        method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body), signal: ac.signal
+      });
+      j = await r.json().catch(()=>({}));
+    }catch(e){
+      lastErr = new Error(model===MODELS[0] ? 'الموديل القوي اتأخر — جرّبت الأسرع' : 'الاتصال قطع');
+      continue;
+    }finally{ clearTimeout(timer); }
     if(!r.ok){
       const msg = (j.error && j.error.message) || ('HTTP '+r.status);
       lastErr = new Error(msg);
-      if(r.status===404 || r.status===503 || r.status===429) continue;
+      if(r.status===404 || r.status===503 || r.status===429 || r.status>=500) continue;
       throw lastErr;
     }
     const cand = (j.candidates||[])[0];
     const parts = cand && cand.content && cand.content.parts || [];
-    const text = parts.map(p=>p.text||'').join('').trim();
+    const text = cleanReply(parts.map(p=>p.text||'').join(''));
     if(!text){ lastErr = new Error('رد فاضي من الموديل'+(cand&&cand.finishReason?' ('+cand.finishReason+')':'')); continue; }
     if(model!==curModel()) localStorage.setItem(LS.model, model);
     return text;
@@ -2125,6 +2150,14 @@ $('#clearpin').onclick = ()=>{ S.pins=[]; localStorage.removeItem(LS.pins); upda
 
 /* ================= init ================= */
 (function init(){
+  /* مرة واحدة: الموديل المحفوظ من النسخة القديمة (flash-lite) يتشال عشان
+     يبدأ بالموديل الأقوى الجديد، وأي اختيار يدوي بعد كده يفضل زي ما هو */
+  try{
+    if(!localStorage.getItem('qanuni.model.mig')){
+      localStorage.removeItem(LS.model);
+      localStorage.setItem('qanuni.model.mig','1');
+    }
+  }catch(_){}
   initNavigation();
   loadThreads();
   S.pins = JSON.parse(localStorage.getItem(LS.pins)||'[]');
