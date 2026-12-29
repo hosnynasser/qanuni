@@ -961,6 +961,26 @@ function buildIndex(docs, start=0, idx=null){
   return {post, crumbPost, N: start + docs.length};
 }
 
+/* كلمات السؤال جنب بعضها في المادة (بفاصل كلمة أو كلمتين) = أقوى دليل إن دي
+   المادة المقصودة: «شيك بدون رصيد» غير إن المادة فيها «شيك» و«رصيد» متفرقين */
+function proximityHit(phraseText, base, gap=2){
+  const toks = phraseText.split(' ');
+  if(toks.length < base.length) return false;
+  const st = toks.map(t=>stem(t));
+  for(let i=0;i<st.length;i++){
+    if(st[i] !== base[0]) continue;
+    let k = i, ok = true;
+    for(let j=1;j<base.length;j++){
+      let found = -1;
+      const hi = Math.min(st.length-1, k+1+gap);
+      for(let p=k+1;p<=hi;p++) if(st[p]===base[j]){ found=p; break; }
+      if(found < 0){ ok = false; break; }
+      k = found;
+    }
+    if(ok) return true;
+  }
+  return false;
+}
 function lawWeight(L){
   /* القانون اللي اتلغى أو حل محله قانون جديد يفضل موجود للبحث، بس ما يطلعش
      فوق النافذ — المحامي ما يصحّش يستشهد بقانون مش معمول بيه */
@@ -1033,11 +1053,15 @@ function rankSearch(idx, docs, q, limit, lawFilter){
     }
   }
   out.sort((x,y)=>y[0]-x[0]);
-  /* لو السؤال فيه أكتر من كلمة: الأفضل اللي فيه كل الكلمات مع بعض (شيك + رصيد)،
-     ولو مالقيناش كفاية نرجع للترتيب العادي */
   if(base.length > 1){
+    for(const item of out.slice(0, 200)){
+      if(proximityHit(docs[item[1]].phraseText, base)) item[0] += 6*idfSum;
+    }
+    out.sort((x,y)=>y[0]-x[0]);
+    /* المواد اللي فيها كل كلمات السؤال الأول، وبعدها الباقي بالترتيب */
     const all = out.filter(([, i]) => (present.get(i)||0) === full);
-    if(all.length >= 3) return all.slice(0, limit).map(([, i])=>docs[i]);
+    const rest = out.filter(([, i]) => (present.get(i)||0) !== full);
+    return all.concat(rest).slice(0, limit).map(([, i])=>docs[i]);
   }
   return out.slice(0, limit).map(([sc,i])=>docs[i]);
 }
