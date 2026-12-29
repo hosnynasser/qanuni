@@ -1619,8 +1619,9 @@ const GEMINI = 'https://generativelanguage.googleapis.com/v1beta';
    pro بيرجع 429 «تجاوزت الحصة»، و2.5-pro اتشال من الخدمة (404)، و3.8-flash
    بيرد رد كامل بس أحيانًا بيتأخر — فبنحاول بيه الأول وبعدين ننزل للموديلات
    الأسرع، وفي الآخر flash-lite اللي بترد دايمًا. */
-const MODELS = ['gemini-3.8-flash','gemini-3.5-flash','gemini-flash-latest','gemini-3.5-flash-lite','gemini-flash-lite-latest','gemini-3.1-flash-lite'];
-const MODEL_TIMEOUT_MS = 45000;
+const MODELS = ['gemini-3.5-flash','gemini-3.5-flash-lite','gemini-flash-latest','gemini-flash-lite-latest','gemini-3.1-flash-lite','gemini-3.8-flash'];
+const MODEL_TIMEOUT_MS = 12000;   /* أقصى مدة لمحاولة واحدة */
+const TOTAL_BUDGET_MS = 25000;    /* أقصى مدة للسؤال كله، بعدها بنقفل وبنقول للمستخدم */
 function apiKey(){ return localStorage.getItem(LS.key)||''; }
 function curModel(){ return localStorage.getItem(LS.model)||MODELS[0]; }
 function modelsToTry(){
@@ -1645,44 +1646,72 @@ function cleanReply(t){
     .trim();
 }
 
-async function gemini(prompt, system){
+/* نداء واحد للموديل: بيبعت SSE لو عايزين ستريمنج، وبيرجع النص كامل.
+   كل محاولة ليها سقف زمني، والسؤال كله ليه ميزانية وقت — عشان الشات ما يعلّقش أبدًا */
+async function aiCall(prompt, system, onDelta){
   const key = apiKey();
   if(!key) throw new Error('مفيش مفتاح. افتح الإعدادات.');
   const body = {
     systemInstruction: {parts:[{text: system}]},
     contents: [{role:'user', parts:[{text: prompt}]}],
-    generationConfig: {temperature:0.3, maxOutputTokens:4096, topP:0.9}
+    generationConfig: {temperature:0.3, maxOutputTokens:4096, topP:0.9, thinkingConfig:{thinkingBudget:0}}
   };
+  const startedAt = Date.now();
   let lastErr = null;
   for(const model of modelsToTry()){
+    const left = TOTAL_BUDGET_MS - (Date.now() - startedAt);
+    if(left <= 1200){ lastErr = lastErr || new Error('الوقت خلص'); break; }
+    const perTry = Math.min(MODEL_TIMEOUT_MS, left);
     const ac = new AbortController();
-    const timer = setTimeout(()=>ac.abort(), MODEL_TIMEOUT_MS);
-    let r, j = {};
+    const timer = setTimeout(()=>ac.abort(), perTry);
+    let full = '';
     try{
-      r = await fetch(`${GEMINI}/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key)}`, {
-        method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body), signal: ac.signal
-      });
-      j = await r.json().catch(()=>({}));
+      const stream = typeof onDelta === 'function';
+      const url = `${GEMINI}/models/${encodeURIComponent(model)}:${stream?'streamGenerateContent?alt=sse&key=':'generateContent?key='}${encodeURIComponent(key)}`;
+      const r = await fetch(url, {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body), signal: ac.signal});
+      if(!r.ok){
+        const j = await r.json().catch(()=>({}));
+        lastErr = new Error((j.error && j.error.message) || ('HTTP '+r.status));
+        continue;
+      }
+      if(!stream){
+        const j = await r.json().catch(()=>({}));
+        const cand = (j.candidates||[])[0];
+        full = ((cand && cand.content && cand.content.parts)||[]).map(p=>p.text||'').join('');
+      }else{
+        const reader = r.body.getReader();
+        const dec = new TextDecoder();
+        let buf = '';
+        while(true){
+          const {value, done} = await reader.read();
+          if(done) break;
+          buf += dec.decode(value, {stream:true});
+          const lines = buf.split('\n');
+          buf = lines.pop() || '';
+          for(const raw of lines){
+            const line = raw.trim();
+            if(!line.startsWith('data:')) continue;
+            const payload = line.slice(5).trim();
+            if(!payload || payload === '[DONE]') continue;
+            let ev; try{ ev = JSON.parse(payload); }catch(_){ continue; }
+            const cand = (ev.candidates||[])[0];
+            const parts = (cand && cand.content && cand.content.parts) || [];
+            const chunk = parts.map(p=>p.text||'').join('');
+            if(chunk){ full += chunk; onDelta(full); }
+          }
+        }
+      }
+      const text = cleanReply(full);
+      if(!text) { lastErr = new Error('رد فاضي من الموديل'); continue; }
+      S.lastModel = model;
+      return text;
     }catch(e){
-      lastErr = new Error(model===MODELS[0] ? 'الموديل القوي اتأخر — جرّبت الأسرع' : 'الاتصال قطع');
-      continue;
+      lastErr = new Error(ac.signal.aborted ? 'الموديل اتأخر' : 'الاتصال قطع');
     }finally{ clearTimeout(timer); }
-    if(!r.ok){
-      const msg = (j.error && j.error.message) || ('HTTP '+r.status);
-      lastErr = new Error(msg);
-      if(r.status===404 || r.status===503 || r.status===429 || r.status>=500) continue;
-      throw lastErr;
-    }
-    const cand = (j.candidates||[])[0];
-    const parts = cand && cand.content && cand.content.parts || [];
-    const text = cleanReply(parts.map(p=>p.text||'').join(''));
-    if(!text){ lastErr = new Error('رد فاضي من الموديل'+(cand&&cand.finishReason?' ('+cand.finishReason+')':'')); continue; }
-    /* مبنغيّرش المختار لو الموديل القوي وقع — التراجع لحظي والاختيار يفضل زي ما هو */
-    if(model!==curModel()) S.lastModel = model;
-    return text;
   }
   throw lastErr || new Error('تعذر الاتصال بأي موديل');
 }
+function gemini(prompt, system){ return aiCall(prompt, system, null); }
 
 const SYS_BASE = `أنت مستشار قانوني مصري شغال مع محامٍ مصري (المستخدم). أسلوبك: محامي شاطر قاعد معاه، بيسمع منه ويسأله وينصحه، مش محرك بحث بيرمي نصوص مواد.
 
@@ -1713,6 +1742,8 @@ function refreshChat(){
     log.innerHTML = S.chat.map((m,i)=>{
       if(m.role==='user') return `<div class="turn u"><div class="bubble">${esc(m.text)}</div></div>`;
       if(m.pending) return `<div class="turn a"><span class="mark" aria-hidden="true">ق</span><div class="body typing"><span class="spin"></span> بيفكر…</div></div>`;
+      if(m.failed) return `<div class="turn a"><span class="mark" aria-hidden="true">ق</span><div class="body"><div class="rtext" style="color:#b45309">${esc(m.failed)}</div>
+        <div class="rfoot"><button class="rbtn" data-retry="${i}" type="button">جرّب تاني</button></div></div></div>`;
       const srcs = (m.src||[]).map(s=>`<button class="srcbtn" data-src="${s.law}:${s.n}">${esc(s.label)}</button>`).join('');
       return `<div class="turn a">
         <span class="mark" aria-hidden="true">ق</span>
@@ -1732,6 +1763,17 @@ function refreshChat(){
       if(!L.articles) await ensureLaw(lid);
       const a=L.articles && L.articles.find(x=>x.n===n);
       if(a) openArticle(L,a); else toast('المادة دي مش محمّلة');
+    });
+    log.querySelectorAll('[data-retry]').forEach(b=>b.onclick=()=>{
+      const i = +b.dataset.retry;
+      const msg = S.chat[i];
+      const ask = (msg && msg.retryText) || '';
+      S.chat.splice(i, 1);
+      const th = currentThread();
+      const ta = $('#ask');
+      if(ta) ta.value = ask;
+      saveThreads(); refreshChat();
+      if(ask) sendAsk();
     });
     log.querySelectorAll('[data-copy]').forEach(b=>b.onclick=async()=>{
       const m = S.chat[+b.dataset.copy];
@@ -1768,13 +1810,26 @@ async function sendAsk(){
   const history = past.filter(m=>!m.pending && m.text).slice(-12)
     .map(m=>`${m.role==='user'?'المحامي':'أنت'}: ${m.text}`).join('\n');
   const prompt = `المواد المتاحة من الفهرس:\n\n${block}\n\n${history?'المحادثة اللي فاتت (الأحدث في الآخر):\n'+history+'\n\n':''}رسالة المحامي دلوقتي: ${text}`;
+  const t0 = performance.now();
+  let firstMs = null;
+  const paint = (txt)=>{
+    const nodes = document.querySelectorAll('#chatlog .turn.a .rtext');
+    const el = nodes[nodes.length-1];
+    if(el) el.innerHTML = mdLite(txt) + '<span class="caret">▌</span>';
+  };
   try{
-    const ans = await gemini(prompt, SYS_BASE);
-    pending.text = ans; pending.pending = false;
+    const ans = await aiCall(prompt, SYS_BASE, (partial)=>{
+      if(firstMs === null) firstMs = Math.round(performance.now() - t0);
+      pending.text = partial; pending.pending = false;
+      paint(partial);
+    });
+    pending.text = ans; pending.pending = false; pending.failed = null;
     pending.src = picked.slice(0,8).map(p=>({law:p.L.id, n:p.a.n, label:p.a.label+' · '+(p.L.short||p.L.name)}));
+    S.lastTiming = {first:firstMs, total:Math.round(performance.now()-t0), model:S.lastModel||curModel()};
   }catch(e){
-    pending.text = '⚠️ خطأ: ' + safeErrorText(e);
-    pending.src = []; pending.pending = false;
+    pending.text = ''; pending.src = []; pending.pending = false;
+    pending.failed = 'الشبكة أو الخدمة اتأخرت ومقدرتش أكمّل الرد (' + safeErrorText(e) + ')';
+    pending.retryText = text;
   }
   S.busy=false; $('#sendbtn').disabled=false;
   const done = currentThread();
@@ -1975,6 +2030,8 @@ h1.ttl{font-size:17pt;text-align:center;margin:10px 0 0;padding:9px 6px;border:1
 h3{font-size:14pt;margin:16px 0 6px;color:#0f3d2e;break-after:avoid}
 p{margin:0 0 9px;text-align:justify}
 .sp{height:6px}
+.caret{display:inline-block;width:.45em;color:currentColor;animation:blink 1s steps(2,start) infinite}
+@keyframes blink{to{visibility:hidden}}
 hr{border:0;border-top:1px solid #bbb;margin:12px 0}
 .sign{margin-top:28px;display:flex;justify-content:space-between;gap:24px;break-inside:avoid}
 .sign .col{min-width:45%}
