@@ -2005,7 +2005,7 @@ function draftMeta(){
   const place = (($('#dplace')||{}).value || '').trim();
   return {addressee:addressee, lawyer:lawyer,
           date: place || new Date().toLocaleDateString('ar-EG',{day:'numeric',month:'long',year:'numeric'}),
-          subtitle: S.draftType==='مذكرة' ? 'مذكرة بدفاع' : 'محضر إثبات حالة',
+          subtitle: S.draftType==='مذكرة' ? 'مذكرة بدفاع مقدمة إلى العدالة' : '',
           ref: (($('#dparties')||{}).value||'').trim() ? 'الأطراف: ' + $('#dparties').value.trim() : ''};
 }
 ['daddressee','dlawyer'].forEach(id=>{
