@@ -2154,9 +2154,9 @@ $('#clearpin').onclick = ()=>{ S.pins=[]; localStorage.removeItem(LS.pins); upda
   /* مرة واحدة: الموديل المحفوظ من النسخة القديمة (flash-lite) يتشال عشان
      يبدأ بالموديل الأقوى الجديد، وأي اختيار يدوي بعد كده يفضل زي ما هو */
   try{
-    if(!localStorage.getItem('qanuni.model.mig')){
+    if(!localStorage.getItem('qanuni.model.mig2')){
       localStorage.removeItem(LS.model);
-      localStorage.setItem('qanuni.model.mig','1');
+      localStorage.setItem('qanuni.model.mig2','1');
     }
   }catch(_){}
   initNavigation();
