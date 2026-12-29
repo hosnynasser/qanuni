@@ -719,7 +719,7 @@ async function candidateLawIds(terms, cap=6){
     const idf = Math.log(1 + N/(1 + lawsWith.size));
     const w = idf;
     for(const li in textM) for(const ai of textM[li]) addScore(+li, ai, w);
-    for(const li in headM) for(const ai of headM[li]) addScore(+li, ai, 1.6*w);
+    for(const li in headM) for(const ai of headM[li]) addScore(+li, ai, 1.2*w);
   });
   const top = [...artScore.entries()].sort((a,b)=>b[1]-a[1]).slice(0, 600);
   const perLaw = new Map();

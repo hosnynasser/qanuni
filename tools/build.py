@@ -19,7 +19,10 @@ LEGACY_CAT = {'penal': 'جنائي', 'proc150': 'جنائي', 'proc174': 'جنا
               'family1929': 'أحوال شخصية', 'family100': 'أحوال شخصية', 'family2000': 'أحوال شخصية'}
 
 SUF = ['هما', 'كما', 'ها', 'هم', 'نا', 'كم', 'ات', 'ون', 'ين', 'ان', 'ه', 'ي']
-STOP = set()
+# كلمات بتاعة هيكل القانون (باب/فصل/مادة) — مش معنى، فمش بندخلها فهرس العناوين
+STRUCT_STOP = set('''فصل باب كتاب قسم فرع ماده مواد المواد بند البند اول اولي ثاني ثانيه ثالث ثالثه رابع رابعه
+خامس خامسه سادس سادسه سابع سابعه ثامن ثامنه تاسع تاسعه عاشر عاشره عشر عشره حادي حاديه
+واحد اثنان ثلاثه اربعه خمسه سته سبعه ثمانيه تسعه عشرون ثلاثون اربعون خمسون ستون سبعون ثمانون تسعون مائه'''.split())
 
 ORD = {'الاولي': 1, 'الاولى': 1, 'الثانيه': 2, 'الثانية': 2, 'الثالثه': 3, 'الثالثة': 3,
        'الرابعه': 4, 'الرابعة': 4, 'الخامسه': 5, 'الخامسة': 5, 'السادسه': 6, 'السادسة': 6,
@@ -121,7 +124,14 @@ def main():
                 if len(s) < 2:
                     continue
                 text_tokens[s] = text_tokens.get(s, 0) + 1
-            head_tokens = {stem(w) for w in norm(a.get('crumb', '') + ' ' + a.get('label', '')).split(' ') if len(w) > 1}
+            head_tokens = set()
+            for w in norm(a.get('crumb', '') + ' ' + a.get('label', '')).split(' '):
+                if len(w) < 2:
+                    continue
+                st = stem(w)
+                if len(st) < 2 or st in STRUCT_STOP or w in STRUCT_STOP:
+                    continue
+                head_tokens.add(st)
             for tok in text_tokens:
                 buckets.setdefault(tok[0], {'t': {}, 'h': {}})
                 buckets[tok[0]]['t'].setdefault(tok, {}).setdefault(str(li), []).append(ai)
