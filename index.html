@@ -990,6 +990,10 @@ function proximityHit(phraseText, base, gap=2){
   }
   return false;
 }
+/* أرقام المواد عندنا عربية-هندية (٣٤١)؛ لازم نحوّلها قبل أي مقارنة رقمية */
+function asciiNum(x){
+  return String(x==null?'':x).replace(/[٠-٩]/g, c=>String('٠١٢٣٤٥٦٧٨٩'.indexOf(c)));
+}
 function lawWeight(L){
   /* القانون اللي اتلغى أو حل محله قانون جديد يفضل موجود للبحث، بس ما يطلعش
      فوق النافذ — المحامي ما يصحّش يستشهد بقانون مش معمول بيه */
@@ -1038,7 +1042,7 @@ function rankSearch(idx, docs, q, limit, lawFilter){
 
   const scopeBonus = d => {
     if(!fired.length) return 0;
-    const m = /^(\d+)/.exec(d.n);
+    const m = /^(\d+)/.exec(asciiNum(d.n));
     if(!m) return 0;
     const num = +m[1];
     for(const c of fired) for(const [law, a, b] of c.scope)
@@ -1553,7 +1557,7 @@ function scopeArticles(fired, limit=8){
     for(const [law, a, b] of (c.scope||[])){
       const L = lawById(law); if(!L) continue;
       for(const art of L.articles){
-        const m = /^(\d+)/.exec(art.n||''); if(!m) continue;
+        const m = /^(\d+)/.exec(asciiNum(art.n)); if(!m) continue;
         const num = +m[1];
         if(num < a || num > b) continue;
         arr.push({L, a:art});
