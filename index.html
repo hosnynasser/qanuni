@@ -727,11 +727,34 @@ async function candidateLawIds(terms, cap=6){
     const li = Math.floor(k/100000);
     perLaw.set(li, (perLaw.get(li)||0) + sc);
   }
-  return [...perLaw.entries()]
-    .sort((a,b)=>b[1]-a[1])
-    .slice(0, cap)
-    .map(([li])=>(S.laws[li]||{}).id)
-    .filter(Boolean);
+  const ranked = [...perLaw.entries()].sort((a,b)=>b[1]-a[1]).map(([li])=>li);
+  /* الكلمة الأندر هي اللي بتحدد الموضوع: لازم القوانين اللي فيها الكلمة دي
+     تدخل حتى لو القانون نفسه كبير ومتكرر فيه كلمات عامة */
+  let rare = -1, rareIdf = -1;
+  uniq.forEach((t, ti)=>{
+    const f = files[ti];
+    if(!f) return;
+    const df = new Set([...Object.keys((f.t && f.t[t]) || {}), ...Object.keys((f.h && f.h[t]) || {})]).size;
+    const idf = Math.log(1 + N/(1 + df));
+    if(idf > rareIdf){ rareIdf = idf; rare = ti; }
+  });
+  const rareLaw = [];
+  if(rare >= 0){
+    const f = files[rare];
+    const t = uniq[rare];
+    const counts = new Map();
+    for(const kind of ['t','h']){
+      const m = (f && f[kind] && f[kind][t]) || {};
+      for(const li in m) counts.set(+li, (counts.get(+li)||0) + (kind==='h'?2:1) * m[li].length);
+    }
+    for(const [li] of [...counts.entries()].sort((a,b)=>b[1]-a[1]).slice(0, 3)) rareLaw.push(li);
+  }
+  const out = [];
+  for(const li of [...rareLaw, ...ranked]){
+    if(out.length >= cap) break;
+    if(out.indexOf(li) < 0) out.push(li);
+  }
+  return out.map(li=>(S.laws[li]||{}).id).filter(Boolean);
 }
 let NUM_IDX = null;
 async function numIndex(){
@@ -1094,7 +1117,7 @@ async function runSearch(){
       const allTerms = [...new Set([...qt.base, ...qt.exp])];
       let ids = [];
       if(lawFilter) ids = [lawFilter];
-      else if(allTerms.length) ids = await candidateLawIds(allTerms, allTerms.length<=2 ? 8 : 6);
+      else if(allTerms.length) ids = await candidateLawIds(allTerms, allTerms.length<=2 ? 10 : 6);
       await Promise.all(ids.map(ensureLaw));
       if(seq!==SEARCH_SEQ) return;
       const filter = lawFilter ? new Set([lawFilter]) : new Set(ids);
