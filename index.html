@@ -944,6 +944,12 @@ function buildIndex(docs, start=0, idx=null){
   return {post, crumbPost, N: start + docs.length};
 }
 
+function lawWeight(L){
+  /* القانون اللي اتلغى أو حل محله قانون جديد يفضل موجود للبحث، بس ما يطلعش
+     فوق النافذ — المحامي ما يصحّش يستشهد بقانون مش معمول بيه */
+  const st = (L && L.status) || '';
+  return st.indexOf('ملغى') === 0 ? 0.35 : 1;
+}
 function rankSearch(idx, docs, q, limit, lawFilter){
   const {base, exp, fired, phrase} = queryTerms(q);
   if(!base.length) return [];
@@ -1000,12 +1006,12 @@ function rankSearch(idx, docs, q, limit, lawFilter){
     if(base.length>1 && (present.get(i)||0) === full) sc += 1.5*idfSum;
     if(phrase && d.phraseText.indexOf(phrase) >= 0) sc += 3*idfSum;
     if(fired.length) sc = 0.45*sc + (expScores.get(i)||0) + scopeBonus(d);
-    out.push([sc, i]);
+    out.push([sc * lawWeight(d.L), i]);
   }
   if(fired.length){
     for(const [i, v] of expScores){
       if(scores.has(i)) continue;
-      out.push([v + scopeBonus(docs[i]), i]);
+      out.push([(v + scopeBonus(docs[i])) * lawWeight(docs[i].L), i]);
     }
   }
   out.sort((x,y)=>y[0]-x[0]);
@@ -1117,7 +1123,7 @@ async function runSearch(){
   }
   box.innerHTML = hint + hits.map((h,i)=>`
     <div class="card hit" data-i="${i}">
-      <div class="top">${lawBadge(h.L)}<span>${esc(h.a.crumb||'')}</span></div>
+      <div class="top">${lawBadge(h.L)}<span>${esc(h.a.crumb||'')}</span>${h.L.status&&h.L.status.indexOf('ملغى')===0?'<span class="small" style="color:#b45309">ملغى</span>':''}</div>
       <div class="num">${esc(h.a.label)}</div>
       <div class="txt">${isNum? esc(h.a.text.slice(0,170))+(h.a.text.length>170?'…':'') : snippet(h.a.text, terms)}</div>
     </div>`).join('');
