@@ -643,23 +643,116 @@ function norm(s){
 function numNorm(s){ return norm(s).replace(/ /g,''); }
 
 /* ================= data ================= */
+/* المكتبة بتوصل على مرحلتين: فهرس القوانين (صغير) عند الفتح، ونص القانون
+   نفسه لما يبقى محتاجينه فعلاً — عشان المكتبة تكبر من غير ما التطبيق يتقل */
 async function loadData(){
-  const r = await fetch('data/laws.json');
+  const r = await fetch('data/index.json');
   S.data = await r.json();
-  S.laws = S.data.laws;
+  S.laws = (S.data.laws||[]).map(l=>Object.assign({}, l, {articles:null}));
   S.docs = [];
-  for(const L of S.laws) for(const a of L.articles){
-    S.docs.push({L, a, law:L.id, n:a.n, label:a.label, text:a.text, crumb:a.crumb||'',
-                 phraseText:norm(a.text+' '+a.label+' '+(a.crumb||''))});
-  }
-  S.idx = buildIndex(S.docs);
-  const total = S.laws.reduce((n,l)=>n+l.articles.length,0);
+  S.idx = {post:new Map(), crumbPost:new Map(), N:0};
   const sub = $('#subtitle');
-  if(sub) sub.textContent = `مرجع قانوني مصري · ${arDigits(S.laws.length)} قوانين · ${arDigits(total)} مادة`;
+  if(sub) sub.textContent = `مرجع قانوني مصري · ${arDigits(S.laws.length)} قوانين · ${arDigits(S.data.articles||0)} مادة`;
   buildLawChips();
   runSearch();
 }
 function lawById(id){ return S.laws.find(l=>l.id===id); }
+function docFor(L,a){
+  return {L, a, law:L.id, n:a.n, label:a.label, text:a.text, crumb:a.crumb||'',
+          phraseText:norm(a.text+' '+a.label+' '+(a.crumb||''))};
+}
+const LAW_FETCH = new Map();
+function ensureLaw(id){
+  const L = lawById(id);
+  if(!L) return Promise.resolve(null);
+  if(L.articles) return Promise.resolve(L);
+  if(LAW_FETCH.has(id)) return LAW_FETCH.get(id);
+  const p = fetch('data/laws/'+encodeURIComponent(id)+'.json')
+    .then(r=>{ if(!r.ok) throw new Error('law '+id+' HTTP '+r.status); return r.json(); })
+    .then(d=>{
+      L.articles = d.articles||[];
+      for(const k of ['name','no','short','status','amend','preface','cat','url','summary'])
+        if(d[k]) L[k]=d[k];
+      indexLaw(L);
+      return L;
+    })
+    .finally(()=>LAW_FETCH.delete(id));
+  LAW_FETCH.set(id, p);
+  return p;
+}
+function indexLaw(L){
+  if(!L.articles || L._indexed) return;
+  L._indexed = true;
+  const start = S.docs.length;
+  const fresh = L.articles.map(a=>docFor(L,a));
+  for(const d of fresh) S.docs.push(d);
+  buildIndex(fresh, start, S.idx);
+}
+/* فهرس البحث العام: كلمة ← القوانين والمواد اللي فيها الكلمة.
+   بيوصل مقسوم على حروف (data/si/<حرف>.json) فالبحث بيسحب حرفين تلاتة بس */
+const BUCKET_CACHE = new Map();
+function bucketFile(c){
+  if(BUCKET_CACHE.has(c)) return BUCKET_CACHE.get(c);
+  const p = fetch('data/si/'+encodeURIComponent(c)+'.json')
+    .then(r=>r.ok?r.json():null).catch(()=>null);
+  BUCKET_CACHE.set(c, p);
+  return p;
+}
+async function candidateLawIds(terms, cap=6){
+  /* بنقي القوانين اللي فيها المواد الأقرب للسؤال: كل مادة بتاخد درجة من
+     كل كلمة، والقانون اللي فيه أكتر مواد مرشحة بيدخل — مش مجرد أكبر قانون */
+  const uniq = [...new Set(terms.filter(Boolean))];
+  if(!uniq.length) return [];
+  const N = Math.max(1, S.laws.length);
+  const files = await Promise.all(uniq.map(t=>bucketFile(t[0])));
+  const artScore = new Map();
+  const addScore = (li, ai, v)=>{
+    const k = li*100000 + ai;
+    artScore.set(k, (artScore.get(k)||0) + v);
+  };
+  uniq.forEach((t, ti)=>{
+    const f = files[ti];
+    if(!f) return;
+    const textM = (f.t && f.t[t]) || {};
+    const headM = (f.h && f.h[t]) || {};
+    const lawsWith = new Set([...Object.keys(textM), ...Object.keys(headM)]);
+    const idf = Math.log(1 + N/(1 + lawsWith.size));
+    const w = idf;
+    for(const li in textM) for(const ai of textM[li]) addScore(+li, ai, w);
+    for(const li in headM) for(const ai of headM[li]) addScore(+li, ai, 1.6*w);
+  });
+  const top = [...artScore.entries()].sort((a,b)=>b[1]-a[1]).slice(0, 600);
+  const perLaw = new Map();
+  for(const [k, sc] of top){
+    const li = Math.floor(k/100000);
+    perLaw.set(li, (perLaw.get(li)||0) + sc);
+  }
+  return [...perLaw.entries()]
+    .sort((a,b)=>b[1]-a[1])
+    .slice(0, cap)
+    .map(([li])=>(S.laws[li]||{}).id)
+    .filter(Boolean);
+}
+let NUM_IDX = null;
+async function numIndex(){
+  if(NUM_IDX) return NUM_IDX;
+  try{
+    const r = await fetch('data/si/num.json');
+    NUM_IDX = r.ok ? await r.json() : {};
+  }catch(_){ NUM_IDX = {}; }
+  return NUM_IDX;
+}
+/* بنحمّل القوانين اللي ليها علاقة بالسؤال قبل ما نستخدم الفهرسة المحلية أو
+   نبعت المواد للموديل */
+async function primeForQuery(query){
+  const ids = new Set();
+  for(const p of S.pins) if(p && p.law) ids.add(p.law);
+  const qt = queryTerms(query);
+  for(const c of qt.fired) for(const sc of (c.scope||[])) ids.add(sc[0]);
+  const terms = [...new Set([...qt.base, ...qt.exp])];
+  if(terms.length) for(const id of await candidateLawIds(terms, 6)) ids.add(id);
+  await Promise.all([...ids].filter(id=>lawById(id)).map(ensureLaw));
+}
 
 function arDigits(n){ return String(n).replace(/\d/g, d=>'٠١٢٣٤٥٦٧٨٩'[d]); }
 function catName(id){
@@ -673,8 +766,8 @@ function buildLawChips(){
   if(S.law!=='all' && !lawById(S.law)) S.law='all';
   label.textContent = catName(S.law);
   btn.dataset.picked = S.law==='all' ? '0' : '1';
-  const items = [{id:'all', name:'الكل', n:S.docs.length},
-    ...S.laws.map(l=>({id:l.id, name:l.short||l.name, n:l.articles.length}))];
+  const items = [{id:'all', name:'الكل', n:S.data.articles||0},
+    ...S.laws.map(l=>({id:l.id, name:l.short||l.name, n:l.count||0}))];
   list.innerHTML = items.map(i=>`<button type="button" class="catopt ${S.law===i.id?'on':''}" role="option" aria-selected="${S.law===i.id}" data-law="${i.id}"><span>${esc(i.name)}</span><span class="n">${arDigits(i.n)}</span></button>`).join('');
   list.querySelectorAll('.catopt').forEach(b=>b.onclick=e=>{
     e.stopPropagation();
@@ -826,8 +919,8 @@ function queryTerms(q){
 }
 
 /* فهرس مقلوب: كلمة ← [رقم المادة، تكرارها، …] */
-function buildIndex(docs){
-  const post = new Map(), crumbPost = new Map();
+function buildIndex(docs, start=0, idx=null){
+  const post = idx ? idx.post : new Map(), crumbPost = idx ? idx.crumbPost : new Map();
   const push = (m, k, i) => {
     let a = m.get(k);
     if(!a){ a = []; m.set(k, a); }
@@ -835,7 +928,8 @@ function buildIndex(docs){
     if(n && a[n-2] === i) a[n-1]++;
     else a.push(i, 1);
   };
-  docs.forEach((d, i) => {
+  docs.forEach((d, off) => {
+    const i = start + off;
     const seen = new Map();
     for(const w of norm(d.text + ' ' + d.label).split(' ')){
       if(w.length < 2) continue;
@@ -847,7 +941,7 @@ function buildIndex(docs){
     for(const w of norm(d.crumb||'').split(' ')) if(w.length>1) cs.add(stem(w));
     for(const s of cs) push(crumbPost, s, i);
   });
-  return {post, crumbPost, N: docs.length};
+  return {post, crumbPost, N: start + docs.length};
 }
 
 function rankSearch(idx, docs, q, limit, lawFilter){
@@ -939,14 +1033,16 @@ function snippet(text, terms, len=170){
   const out = text.slice(start, start+len);
   return (start>0?'… ':'') + hlWords(out, terms) + (start+len<text.length?' …':'');
 }
-function runSearch(){
+let SEARCH_SEQ = 0;
+async function runSearch(){
   const raw = ($('#q').value||'').trim();
   S.q = raw;
   const box = $('#results');
-  const laws = S.law==='all' ? S.laws : S.laws.filter(l=>l.id===S.law);
+  const seq = ++SEARCH_SEQ;
+  const lawFilter = S.law==='all' ? null : S.law;
   if(!raw){
-    const cnt = laws.reduce((n,l)=>n+l.articles.length,0);
-    const scope = S.law==='all' ? '' : ` من ${esc(catName(S.law))}`;
+    const cnt = lawFilter ? ((lawById(lawFilter)||{}).count||0) : (S.data.articles||0);
+    const scope = lawFilter ? ` من ${esc(catName(lawFilter))}` : '';
     box.innerHTML = `<div class="empty">اكتب رقم مادة أو كلمة للبحث في ${arDigits(cnt)} مادة${scope}</div>`;
     return;
   }
@@ -954,21 +1050,48 @@ function runSearch(){
   const isNum = /^\d+$/.test(qn);
   let hits = [];
   const terms = isNum? [] : norm(raw).split(' ').filter(t=>t.length>1);
-  if(isNum){
-    for(const L of laws){
-      for(const a of L.articles){
+  box.innerHTML = `<div class="empty"><span class="spin"></span> بيدور…</div>`;
+  try{
+    if(isNum){
+      const ni = await numIndex();
+      const ids = new Set();
+      for(const k in ni){
+        if(k===qn || k.startsWith(qn)) for(const li in ni[k]){
+          const id = (S.laws[+li]||{}).id;
+          if(id) ids.add(id);
+        }
+      }
+      if(lawFilter) for(const id of [...ids]) if(id!==lawFilter) ids.delete(id);
+      await Promise.all([...ids].map(ensureLaw));
+      if(seq!==SEARCH_SEQ) return;
+      const laws = lawFilter
+        ? [lawById(lawFilter)].filter(l=>l && l.articles)
+        : S.laws.filter(l=>l.articles);
+      for(const L of laws) for(const a of L.articles){
         const an = numNorm(a.n);
         if(an===qn) hits.push({L,a,s:100});
         else if(an===qn+'مكرر' || an.startsWith(qn+'مكرر')) hits.push({L,a,s:70});
         else if(an.startsWith(qn)) hits.push({L,a,s:30});
       }
+      hits.sort((x,y)=>y.s-x.s);
     }
-    hits.sort((x,y)=>y.s-x.s);
+    if(!hits.length){
+      const qt = queryTerms(raw);
+      const allTerms = [...new Set([...qt.base, ...qt.exp])];
+      let ids = [];
+      if(lawFilter) ids = [lawFilter];
+      else if(allTerms.length) ids = await candidateLawIds(allTerms, allTerms.length<=2 ? 8 : 6);
+      await Promise.all(ids.map(ensureLaw));
+      if(seq!==SEARCH_SEQ) return;
+      const filter = lawFilter ? new Set([lawFilter]) : new Set(ids);
+      hits = rankSearch(S.idx, S.docs, raw, 60, filter).map(d=>({L:d.L, a:d.a}));
+    }
+  }catch(e){
+    if(seq!==SEARCH_SEQ) return;
+    box.innerHTML = `<div class="empty">مش قادر أبحث دلوقتي: ${esc(safeErrorText(e))}</div>`;
+    return;
   }
-  if(!hits.length){
-    const filter = S.law==='all' ? null : new Set([S.law]);
-    hits = rankSearch(S.idx, S.docs, raw, 60, filter).map(d=>({L:d.L, a:d.a}));
-  }
+  if(seq!==SEARCH_SEQ) return;
   if(!hits.length){
     const inCat = S.law==='all' ? '' : ` في «${esc(catName(S.law))}»`;
     box.innerHTML = `<div class="empty">مفيش نتائج لـ «${esc(raw)}»${inCat}. جرّب كلمة تانية أو رقم المادة.</div>`;
@@ -1219,8 +1342,16 @@ function renderRoute(state,restoreScroll=false){
     if(!S.laws.length) return;
     const articleRef=state.article||{};
     const L=lawById(articleRef.law);
-    const a=L && L.articles.find(x=>String(x.n)===String(articleRef.number));
+    const a=L && L.articles && L.articles.find(x=>String(x.n)===String(articleRef.number));
     if(L && a) renderArticle(L,a);
+    else if(L){
+      ensureLaw(L.id).then(()=>{
+        const art=(L.articles||[]).find(x=>String(x.n)===String(articleRef.number));
+        if(art){ renderArticle(L,art); S.view='article'; }
+        else { S.view='search'; go('search'); }
+      }).catch(()=>go('search'));
+      return;
+    }
     else view='search';
   }
   S.view=view;
@@ -1483,10 +1614,13 @@ function refreshChat(){
         </div>
       </div>`;
     }).join('');
-    log.querySelectorAll('.srcbtn').forEach(b=>b.onclick=()=>{
+    log.querySelectorAll('.srcbtn').forEach(b=>b.onclick=async()=>{
       const [lid,n]=b.dataset.src.split(':');
-      const L=lawById(lid); const a=L&&L.articles.find(x=>x.n===n);
-      if(a) openArticle(L,a);
+      const L=lawById(lid);
+      if(!L) return;
+      if(!L.articles) await ensureLaw(lid);
+      const a=L.articles && L.articles.find(x=>x.n===n);
+      if(a) openArticle(L,a); else toast('المادة دي مش محمّلة');
     });
     log.querySelectorAll('[data-copy]').forEach(b=>b.onclick=async()=>{
       const m = S.chat[+b.dataset.copy];
@@ -1518,6 +1652,7 @@ async function sendAsk(){
   /* البحث بآخر سؤالين مع بعض: إجابة المستخدم على سؤال متابعة لازم تفضل في نفس الموضوع */
   const prevUser = [...past].reverse().find(m=>m.role==='user');
   const query = prevUser ? prevUser.text + ' ' + text : text;
+  await primeForQuery(query);
   const {picked, block} = chatContext(query);
   const history = past.filter(m=>!m.pending && m.text).slice(-12)
     .map(m=>`${m.role==='user'?'المحامي':'أنت'}: ${m.text}`).join('\n');
@@ -1561,6 +1696,7 @@ async function doDraft(){
   if(!facts){ toast('اكتب الوقائع الأول'); $('#dfacts').focus(); return; }
   const parts=[$('#dparties').value.trim(), $('#dplace').value.trim(), $('#dreq').value.trim()].filter(Boolean);
   // استرجاع المواد من الوقائع وحدها: بيانات الأطراف والمكان بتجيب مواد إجرائية مش ذات صلة
+  await primeForQuery(facts);
   const {picked, block} = chatContext(facts);
   const prompt = `نوع الصياغة: ${S.draftType}
 الوقائع: ${facts}
@@ -1799,8 +1935,8 @@ document.querySelectorAll('[data-voice]').forEach(b=>{
 
 /* ================= settings ================= */
 function refreshAbout(){
-  const srcs = S.laws.map(L=>`${L.name} (${L.no}) — ${L.articles.length} مادة · ${L.status}`).join('<br>');
-  $('#aboutsrc').innerHTML = srcs + '<br><span class="small">المصدر: '+S.laws.map(l=>`<a href="${l.url}" target="_blank" rel="noopener">${esc(l.short||l.name)}</a>`).join(' · ')+'</span>';
+  const srcs = S.laws.map(L=>`${L.name} (${L.no}) — ${arDigits(L.count||0)} مادة · ${L.status}`).join('<br>');
+  $('#aboutsrc').innerHTML = srcs + '<br><span class="small">المصدر: '+S.laws.filter(l=>l.url).map(l=>`<a href="${l.url}" target="_blank" rel="noopener">${esc(l.short||l.name)}</a>`).join(' · ')+'</span>';
 }
 function refreshKeySettings(){
   $('#model').innerHTML = [...new Set([curModel(),...MODELS])].map(m=>`<option value="${m}" ${m===curModel()?'selected':''}>${m}</option>`).join('');

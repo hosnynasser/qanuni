@@ -1,5 +1,5 @@
-const CACHE = 'qanuni-v8';
-const SHELL = ['./','./index.html','./manifest.webmanifest','./icon.svg','./icon-192.png','./icon-512.png','./data/laws.json',
+const CACHE = 'qanuni-v9';
+const SHELL = ['./','./index.html','./manifest.webmanifest','./icon.svg','./icon-192.png','./icon-512.png','./data/index.json',
   './fonts/plex-400-arabic.woff2','./fonts/plex-500-arabic.woff2','./fonts/plex-600-arabic.woff2','./fonts/plex-700-arabic.woff2',
   './fonts/naskh-400-arabic.woff2',
   './fonts/amiri-400-arabic.woff2','./fonts/amiri-400-latin.woff2',
@@ -19,7 +19,7 @@ self.addEventListener('fetch', e=>{
   const isDoc = req.mode==='navigate' || req.destination==='document';
   // the law corpus itself: network-first so a new law shows up on the first open
   // (a stale corpus would silently hide newly added laws), cache is the offline fallback
-  const isData = req.url.includes('/data/laws.json');
+  const isData = req.url.includes('/data/');
   if(isDoc || isData){
     // network first so a new deploy shows up immediately; cache is the offline fallback
     e.respondWith(
