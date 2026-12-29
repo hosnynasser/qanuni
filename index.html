@@ -494,6 +494,10 @@ a{color:var(--brand-500)}
       <input class="f" id="dplace" placeholder="القاهرة — 27/12/2026">
       <label class="f">المطلوب في الصياغة</label>
       <input class="f" id="dreq" placeholder="اتخاذ الإجراءات القانونية / حبس المتهم احتياطيًا…">
+      <label class="f" for="daddressee">الجهة المخاطبة (تظهر في صدر الورقة)</label>
+      <input class="f" id="daddressee" placeholder="السيد الأستاذ / رئيس نيابة … — مكتب …">
+      <label class="f" for="dlawyer">اسم المحامي (يظهر مع التوقيع)</label>
+      <input class="f" id="dlawyer" placeholder="الأستاذ / …">
       <div class="row">
         <button class="btn" id="draftbtn">صياغة</button>
         <button class="btn ghost" id="addpin" title="المواد المثبتة من البحث">المواد المثبتة (0)</button>
@@ -1939,7 +1943,10 @@ $('#docxbtn').onclick = ()=>{
 };
 
 /* ---- PDF: نفس المستند عبر طباعة المتصفح (حفظ كـ PDF) — بلا مكتبات ولا سيرفر ---- */
-function printHtml(title, text){
+/* ورقة رسمية جاهزة للطبع على A4: صدر الورقة بالجهة المخاطبة والتاريخ،
+   عنوان في إطار، النص، ثم التوقيع وسطر التاريخ، والتنبيه في تذييل يتكرر */
+function printHtml(title, text, opts){
+  opts = opts || {};
   const esc2 = esc;
   const paras = text.split('\n').map(l=>{
     const t = l.trim();
@@ -1949,29 +1956,68 @@ function printHtml(title, text){
     return `<p>${esc2(t.replace(/\*\*/g,''))}</p>`;
   }).join('');
   const base = location.href.replace(/[^/]*$/,'');
+  const dateText = opts.date || new Date().toLocaleDateString('ar-EG',{day:'numeric',month:'long',year:'numeric'});
+  const addressee = (opts.addressee||'').trim();
+  const lawyer = (opts.lawyer||'').trim();
+  const ref = (opts.ref||'').trim();
   return `<!doctype html><html dir="rtl" lang="ar"><head><meta charset="utf-8"><title>${esc2(title)}</title>
 <style>
 @font-face{font-family:'QanuniNaskh';src:url('${base}fonts/naskh-400-arabic.woff2') format('woff2');font-display:swap}
-@page{size:A4;margin:18mm}
-body{font-family:'QanuniNaskh',"Noto Naskh Arabic","Traditional Arabic",serif;font-size:14pt;line-height:1.95;color:#111}
-h1{font-size:18pt;text-align:center;margin:0 0 4px}
-.meta{text-align:center;color:#555;font-size:11pt;margin-bottom:16px}
-h3{font-size:15pt;margin:14px 0 6px;color:#0f3d2e}
-p{margin:0 0 8px;text-align:justify}
+@page{size:A4;margin:20mm 18mm 22mm}
+html,body{margin:0}
+body{font-family:'QanuniNaskh',"Noto Naskh Arabic","Traditional Arabic",serif;font-size:13.5pt;line-height:1.9;color:#111}
+.hdr{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;font-size:12pt;margin-bottom:6px}
+.hdr .to{max-width:62%}
+.hdr .dt{white-space:nowrap;color:#333}
+.ref{font-size:11pt;color:#444;margin:0 0 10px}
+h1.ttl{font-size:17pt;text-align:center;margin:10px 0 0;padding:9px 6px;border:1.2px solid #0f3d2e;border-radius:4px;letter-spacing:.2px}
+.sub{text-align:center;font-size:11pt;color:#555;margin:6px 0 16px}
+h3{font-size:14pt;margin:16px 0 6px;color:#0f3d2e;break-after:avoid}
+p{margin:0 0 9px;text-align:justify}
 .sp{height:6px}
-hr{border:0;border-top:1px solid #bbb;margin:10px 0}
-.foot{margin-top:22px;font-size:10pt;color:#666;border-top:1px solid #ddd;padding-top:8px;text-align:center}
+hr{border:0;border-top:1px solid #bbb;margin:12px 0}
+.sign{margin-top:28px;display:flex;justify-content:space-between;gap:24px;break-inside:avoid}
+.sign .col{min-width:45%}
+.sign .line{margin-top:26px;border-top:1px dotted #555;padding-top:4px;font-size:11pt;color:#333}
+.foot{position:fixed;bottom:0;right:0;left:0;font-size:8.5pt;color:#666;border-top:1px solid #ddd;padding-top:5px;text-align:center}
+.noprint{position:fixed;top:8px;left:8px;font:600 12px system-ui;background:#0f3d2e;color:#fff;border:0;border-radius:8px;padding:8px 12px;cursor:pointer}
+@media print{.noprint{display:none}}
 </style></head><body>
-<h1>${esc2(title)}</h1>
-<div class="meta">المساعد القانوني — ${new Date().toLocaleDateString('ar-EG')}</div>
+<button class="noprint" onclick="window.print()">طبع / حفظ PDF</button>
+<div class="hdr">
+  <div class="to">${addressee? 'إلى: '+esc2(addressee) : ''}</div>
+  <div class="dt">${esc2(dateText)}</div>
+</div>
+${ref?`<div class="ref">${esc2(ref)}</div>`:''}
+<h1 class="ttl">${esc2(title)}</h1>
+<div class="sub">${esc2(opts.subtitle||'')}</div>
 ${paras}
+<div class="sign">
+  <div class="col"><div class="line">المحامي${lawyer? ' / '+esc2(lawyer):''}</div></div>
+  <div class="col"><div class="line">التوقيع</div></div>
+</div>
 <div class="foot">مسودة أُعدت بمساعدة تطبيق قانوني — تحتاج مراجعة المحامي قبل التقديم، وليست استشارة قانونية.</div>
 </body></html>`;
 }
+function draftMeta(){
+  const addressee = (($('#daddressee')||{}).value || localStorage.getItem('qanuni.doc.addressee') || '').trim();
+  const lawyer = (($('#dlawyer')||{}).value || localStorage.getItem('qanuni.doc.lawyer') || '').trim();
+  const place = (($('#dplace')||{}).value || '').trim();
+  return {addressee:addressee, lawyer:lawyer,
+          date: place || new Date().toLocaleDateString('ar-EG',{day:'numeric',month:'long',year:'numeric'}),
+          subtitle: S.draftType==='مذكرة' ? 'مذكرة بدفاع' : 'محضر إثبات حالة',
+          ref: (($('#dparties')||{}).value||'').trim() ? 'الأطراف: ' + $('#dparties').value.trim() : ''};
+}
+['daddressee','dlawyer'].forEach(id=>{
+  const el = document.getElementById(id);
+  if(!el) return;
+  el.value = localStorage.getItem('qanuni.doc.'+id) || '';
+  el.addEventListener('change', ()=>{ try{ localStorage.setItem('qanuni.doc.'+id, el.value.trim()); }catch(_){} });
+});
 $('#pdfbtn').onclick = ()=>{
   const text = draftBody();
   if(!text){ toast('مفيش نص للتصدير'); return; }
-  const html = printHtml(draftTitle(), text);
+  const html = printHtml(draftTitle(), text, draftMeta());
   let w = null;
   try{ w = window.open('', '_blank'); }catch(e){}
   if(w && w.document){
