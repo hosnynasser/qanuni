@@ -698,63 +698,49 @@ function bucketFile(c){
   BUCKET_CACHE.set(c, p);
   return p;
 }
-async function candidateLawIds(terms, cap=6){
-  /* بنقي القوانين اللي فيها المواد الأقرب للسؤال: كل مادة بتاخد درجة من
-     كل كلمة، والقانون اللي فيه أكتر مواد مرشحة بيدخل — مش مجرد أكبر قانون */
+const TERM_DF = new Map();
+async function candidateLawIds(terms, cap=8){
+  /* بنختار القوانين اللي بتغطي أكبر عدد من كلمات السؤال، وبعدين الأغزر فيها.
+     وفي نفس الوقت بنسجل df لكل كلمة على مستوى المكتبة كلها عشان الترتيب
+     يبقى مقياس واحد مش متأثر بالقوانين اللي اتحملت بس */
   const uniq = [...new Set(terms.filter(Boolean))];
   if(!uniq.length) return [];
-  const N = Math.max(1, S.laws.length);
   const files = await Promise.all(uniq.map(t=>bucketFile(t[0])));
-  const artScore = new Map();
-  const addScore = (li, ai, v)=>{
-    const k = li*100000 + ai;
-    artScore.set(k, (artScore.get(k)||0) + v);
-  };
+  const termSets = [];
   uniq.forEach((t, ti)=>{
     const f = files[ti];
-    if(!f) return;
-    const textM = (f.t && f.t[t]) || {};
-    const headM = (f.h && f.h[t]) || {};
-    const lawsWith = new Set([...Object.keys(textM), ...Object.keys(headM)]);
-    const idf = Math.log(1 + N/(1 + lawsWith.size));
-    const w = idf;
-    for(const li in textM) for(const ai of textM[li]) addScore(+li, ai, w);
-    for(const li in headM) for(const ai of headM[li]) addScore(+li, ai, 1.2*w);
-  });
-  const top = [...artScore.entries()].sort((a,b)=>b[1]-a[1]).slice(0, 600);
-  const perLaw = new Map();
-  for(const [k, sc] of top){
-    const li = Math.floor(k/100000);
-    perLaw.set(li, (perLaw.get(li)||0) + sc);
-  }
-  const ranked = [...perLaw.entries()].sort((a,b)=>b[1]-a[1]).map(([li])=>li);
-  /* الكلمة الأندر هي اللي بتحدد الموضوع: لازم القوانين اللي فيها الكلمة دي
-     تدخل حتى لو القانون نفسه كبير ومتكرر فيه كلمات عامة */
-  let rare = -1, rareIdf = -1;
-  uniq.forEach((t, ti)=>{
-    const f = files[ti];
-    if(!f) return;
-    const df = new Set([...Object.keys((f.t && f.t[t]) || {}), ...Object.keys((f.h && f.h[t]) || {})]).size;
-    const idf = Math.log(1 + N/(1 + df));
-    if(idf > rareIdf){ rareIdf = idf; rare = ti; }
-  });
-  const rareLaw = [];
-  if(rare >= 0){
-    const f = files[rare];
-    const t = uniq[rare];
-    const counts = new Map();
-    for(const kind of ['t','h']){
-      const m = (f && f[kind] && f[kind][t]) || {};
-      for(const li in m) counts.set(+li, (counts.get(+li)||0) + (kind==='h'?2:1) * m[li].length);
+    const textM = (f && f.t && f.t[t]) || {};
+    const headM = (f && f.h && f.h[t]) || {};
+    const perLaw = new Map();
+    let df = 0;
+    for(const li in textM){
+      const arts = textM[li];
+      df += arts.length;
+      perLaw.set(li, (perLaw.get(li)||0) + arts.length);
     }
-    for(const [li] of [...counts.entries()].sort((a,b)=>b[1]-a[1]).slice(0, 3)) rareLaw.push(li);
-  }
-  const out = [];
-  for(const li of [...rareLaw, ...ranked]){
-    if(out.length >= cap) break;
-    if(out.indexOf(li) < 0) out.push(li);
-  }
-  return out.map(li=>(S.laws[li]||{}).id).filter(Boolean);
+    for(const li in headM){
+      const arts = headM[li];
+      df += arts.length;
+      perLaw.set(li, (perLaw.get(li)||0) + 2*arts.length);
+    }
+    TERM_DF.set(t, df);
+    termSets.push(perLaw);
+  });
+  const perLawTerms = new Map();
+  termSets.forEach((perLaw, ti)=>{
+    for(const [li, n] of perLaw){
+      if(!perLawTerms.has(li)) perLawTerms.set(li, {terms:new Set(), n:0});
+      const rec = perLawTerms.get(li);
+      rec.terms.add(ti);
+      rec.n += n;
+    }
+  });
+  return [...perLawTerms.entries()]
+    .map(([li, rec])=>[li, rec.terms.size, rec.n])
+    .sort((a,b)=> b[1]-a[1] || b[2]-a[2])
+    .slice(0, cap)
+    .map(([li])=>(S.laws[li]||{}).id)
+    .filter(Boolean);
 }
 let NUM_IDX = null;
 async function numIndex(){
@@ -985,10 +971,11 @@ function rankSearch(idx, docs, q, limit, lawFilter){
   const {base, exp, fired, phrase} = queryTerms(q);
   if(!base.length) return [];
   const ok = d => !lawFilter || lawFilter.has(d.law);
+  const NALL = (S.data && S.data.articles) || idx.N || 1;
   const idf = t => {
     const a = idx.post.get(t);
-    const df = a ? a.length/2 : 0;
-    return Math.log(1 + idx.N/(1+df));
+    const df = TERM_DF.has(t) ? TERM_DF.get(t) : (a ? a.length/2 : 0);
+    return Math.log(1 + NALL/(1+df));
   };
   const litIdf = base.map(idf);
   const idfSum = litIdf.reduce((a,b)=>a+b,0) || 1;
