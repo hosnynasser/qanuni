@@ -1619,7 +1619,9 @@ const GEMINI = 'https://generativelanguage.googleapis.com/v1beta';
    pro بيرجع 429 «تجاوزت الحصة»، و2.5-pro اتشال من الخدمة (404)، و3.8-flash
    بيرد رد كامل بس أحيانًا بيتأخر — فبنحاول بيه الأول وبعدين ننزل للموديلات
    الأسرع، وفي الآخر flash-lite اللي بترد دايمًا. */
-const MODELS = ['gemini-3.5-flash','gemini-3.5-flash-lite','gemini-flash-latest','gemini-flash-lite-latest','gemini-3.1-flash-lite','gemini-3.8-flash'];
+/* القياس (٢٩ ديسمبر): flash-lite بيرد في ~٤ ثواني، و3.5-flash بيهنج أكتر من ١٢ ثانية،
+   وflash-latest بيرجع 503، و3.8-flash بيرد رد كامل بس بيتأخر — فالأسرع الموثوق الأول. */
+const MODELS = ['gemini-3.5-flash-lite','gemini-3.1-flash-lite','gemini-flash-lite-latest','gemini-3.5-flash','gemini-flash-latest','gemini-3.8-flash'];
 const MODEL_TIMEOUT_MS = 12000;   /* أقصى مدة لمحاولة واحدة */
 const TOTAL_BUDGET_MS = 25000;    /* أقصى مدة للسؤال كله، بعدها بنقفل وبنقول للمستخدم */
 function apiKey(){ return localStorage.getItem(LS.key)||''; }
@@ -1668,7 +1670,13 @@ async function aiCall(prompt, system, onDelta){
     try{
       const stream = typeof onDelta === 'function';
       const url = `${GEMINI}/models/${encodeURIComponent(model)}:${stream?'streamGenerateContent?alt=sse&key=':'generateContent?key='}${encodeURIComponent(key)}`;
-      const r = await fetch(url, {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body), signal: ac.signal});
+      let r = await fetch(url, {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body), signal: ac.signal});
+      if(r.status === 400 && body.generationConfig.thinkingConfig){
+        /* موديلات lite بترفض thinkingConfig — بنعيد نفس الموديل من غيره فورًا */
+        const b2 = JSON.parse(JSON.stringify(body));
+        delete b2.generationConfig.thinkingConfig;
+        r = await fetch(url, {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(b2), signal: ac.signal});
+      }
       if(!r.ok){
         const j = await r.json().catch(()=>({}));
         lastErr = new Error((j.error && j.error.message) || ('HTTP '+r.status));
@@ -2257,9 +2265,9 @@ $('#clearpin').onclick = ()=>{ S.pins=[]; localStorage.removeItem(LS.pins); upda
   /* مرة واحدة: الموديل المحفوظ من النسخة القديمة (flash-lite) يتشال عشان
      يبدأ بالموديل الأقوى الجديد، وأي اختيار يدوي بعد كده يفضل زي ما هو */
   try{
-    if(!localStorage.getItem('qanuni.model.mig2')){
+    if(!localStorage.getItem('qanuni.model.mig3')){
       localStorage.removeItem(LS.model);
-      localStorage.setItem('qanuni.model.mig2','1');
+      localStorage.setItem('qanuni.model.mig3','1');
     }
   }catch(_){}
   initNavigation();
