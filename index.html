@@ -1673,7 +1673,8 @@ async function gemini(prompt, system){
     const parts = cand && cand.content && cand.content.parts || [];
     const text = cleanReply(parts.map(p=>p.text||'').join(''));
     if(!text){ lastErr = new Error('رد فاضي من الموديل'+(cand&&cand.finishReason?' ('+cand.finishReason+')':'')); continue; }
-    if(model!==curModel()) localStorage.setItem(LS.model, model);
+    /* مبنغيّرش المختار لو الموديل القوي وقع — التراجع لحظي والاختيار يفضل زي ما هو */
+    if(model!==curModel()) S.lastModel = model;
     return text;
   }
   throw lastErr || new Error('تعذر الاتصال بأي موديل');
